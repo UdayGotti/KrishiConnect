@@ -1,0 +1,4091 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Krishi Connect | Empowering Farmers 🌾</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+
+<style>
+/* 🪴 Theme Colors */
+section {
+  scroll-margin-top: 90px;
+}
+:root {
+  --bg: #f9faf9;
+  --text: #15221a;
+  --muted: #5c6d61;
+  --card-bg: #ffffff;
+  --accent: #2e7d32;
+  --accent-2: #f4b400;
+  --accent-3: #81c784;
+  --shadow: rgba(0, 0, 0, 0.06);
+  --gradient-farm: linear-gradient(135deg, #edf7ed, #faf3dc);
+}
+
+[data-theme="dark"] {
+  --bg: #0f1a13;
+  --text: #e7f5e3;
+  --muted: #a1b5a7;
+  --card-bg: #17281f;
+  --accent: #9ad58b;
+  --accent-2: #f2c94c;
+  --accent-3: #66bb6a;
+  --shadow: rgba(0, 0, 0, 0.4);
+  --gradient-farm: linear-gradient(135deg, #1a2c22, #223727);
+}
+
+/* =========================================================
+   Global
+   ========================================================= */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; scroll-behavior: smooth; }
+body {
+  font-family: "Poppins", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Links */
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+a:hover { color: var(--accent-2); }
+
+/* =========================================================
+   Topbar
+   ========================================================= */
+.topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 20px var(--shadow);
+  display: flex;
+  justify-content: center;
+  padding: 10px 0;
+  z-index: 1300;
+}
+[data-theme="dark"] .topbar {
+  background: rgba(20, 30, 22, 0.9);
+}
+
+nav.nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+nav.nav a {
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--accent);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  transition: background 0.2s ease;
+}
+nav.nav a:hover,
+nav.nav a.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* =========================================================
+   Hero Section
+   ========================================================= */
+.hero {
+  min-height: 58vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--gradient-farm);
+  background-size: cover;
+  padding-top: 80px;
+  box-shadow: inset 0 -4px 40px rgba(0, 0, 0, 0.03);
+}
+
+.hero-title {
+  font-family: "Playfair Display", serif;
+  font-size: 52px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.2;
+}
+.hero-title .krishi { color: var(--accent-2); }
+.hero-title .connect { color: var(--accent); }
+.hero-sub {
+  font-size: 17px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+/* =========================================================
+   Layout
+   ========================================================= */
+main.container {
+  max-width: 1140px;
+  margin: 100px auto 120px;
+  padding: 0 20px;
+}
+
+/* Sections */
+section.block {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 40px;
+  box-shadow: 0 4px 14px var(--shadow);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s ease;
+}
+section.block.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Titles */
+.section-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Cards */
+.card {
+  background: var(--card-bg);
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 3px 10px var(--shadow);
+  transition: background 0.2s ease;
+}
+.card:hover {
+  background: rgba(255, 255, 255, 0.96);
+}
+
+/* =========================================================
+   Lists & Buttons
+   ========================================================= */
+li.item {
+  background: #fff;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  border-left: 5px solid var(--accent);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+.refresh-btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 9px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+.refresh-btn:hover {
+  background: var(--accent-2);
+}
+
+/* Inputs */
+input, select, textarea {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+  width: 100%;
+  background: #fff;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+/* =========================================================
+   Map & Modals
+   ========================================================= */
+#embeddedMap {
+  height: 420px;
+  border-radius: 12px;
+  border: 1px solid #e0e0e0;
+  margin-top: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(4px);
+  z-index: 1500;
+}
+.modal-card {
+  width: 100%;
+  max-width: 1100px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--accent);
+  color: white;
+}
+.modal-title {
+  font-weight: 700;
+  font-size: 16px;
+}
+.modal-close {
+  margin-left: auto;
+  background: #f4b400;
+  color: #222;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* =========================================================
+   Footer
+   ========================================================= */
+footer {
+  background: linear-gradient(90deg, #fef9c3, #fcd34d, #bbf7d0);
+  padding: 18px;
+  border-top-left-radius: 14px;
+  border-top-right-radius: 14px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--accent);
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.05);
+}
+
+/* =========================================================
+   Animations & Responsiveness
+   ========================================================= */
+.fade-up {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: all 0.6s ease-out;
+}
+.fade-up.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 900px) {
+  .hero-title { font-size: 38px; }
+  #embeddedMap { height: 360px; }
+}
+@media (max-width: 480px) {
+  nav.nav { gap: 6px; font-size: 13px; }
+  .hero-title { font-size: 28px; }
+  .hero-sub { font-size: 14px; }
+  .modal-card { max-width: 96%; }
+}
+
+
+/* =========================================================
+   🌾 KrishiConnect Crop Prediction — Unified Design
+   ========================================================= */
+.crop-section {
+  background: var(--card-bg);
+  color: var(--text);
+  border-radius: 14px;
+  box-shadow: 0 4px 14px var(--shadow);
+  padding: 50px 30px;
+  max-width: 1000px;
+  margin: 100px auto;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+.crop-section:hover {
+  box-shadow: 0 6px 18px var(--shadow);
+}
+
+/* Title */
+.crop-section h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 42px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 28px;
+  line-height: 1.2;
+}
+
+/* Upload Box */
+.crop-section .upload-box {
+  background: var(--card-bg);
+  border-radius: 12px;
+  box-shadow: 0 3px 10px var(--shadow);
+  width: 90%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 30px 24px;
+  transition: box-shadow 0.3s ease;
+}
+.crop-section .upload-box:hover {
+  box-shadow: 0 6px 20px var(--shadow);
+}
+
+/* File Input */
+.crop-section input[type="file"] {
+  margin-top: 20px;
+  border: 1px solid #d5e8d4;
+  padding: 12px 14px;
+  border-radius: 8px;
+  width: 85%;
+  background: #f9fff9;
+  color: var(--text);
+  font-size: 15px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.crop-section input[type="file"]:hover {
+  border-color: var(--accent);
+  background: #f1f8e9;
+}
+
+/* Button */
+.crop-section button {
+  margin-top: 25px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-3));
+  color: #fff;
+  border: none;
+  padding: 12px 28px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(46, 125, 50, 0.25);
+  transition: all 0.3s ease;
+}
+.crop-section button:hover {
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  transform: translateY(-2px);
+}
+
+/* Result Section */
+.crop-section #result {
+  margin-top: 35px;
+  background: var(--card-bg);
+  border: 1px solid #e0e9dc;
+  border-left: 5px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  width: 85%;
+  margin-left: auto;
+  margin-right: auto;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.6;
+  text-align: left;
+  transition: all 0.3s ease;
+}
+.crop-section #result h3 {
+  margin: 10px 0;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* Image Preview */
+.crop-section img {
+  display: block;
+  margin: 25px auto 15px auto;
+  border-radius: 10px;
+  width: 260px;
+  border: 3px solid var(--accent);
+  box-shadow: 0 6px 16px rgba(46, 125, 50, 0.25);
+  transition: transform 0.3s ease;
+}
+.crop-section img:hover {
+  transform: scale(1.03);
+}
+
+/* Responsive Layout */
+@media (max-width: 768px) {
+  .crop-section {
+    padding: 40px 18px;
+    margin: 60px 10px;
+  }
+  .crop-section h1 {
+    font-size: 30px;
+  }
+  .crop-section .upload-box {
+    width: 100%;
+    padding: 24px 18px;
+  }
+  .crop-section input[type="file"],
+  .crop-section button {
+    width: 100%;
+  }
+  .crop-section #result {
+    width: 100%;
+  }
+}
+
+/* ==========================
+   🌙 Theme Toggle & Language Dropdown
+   ========================== */
+.controls-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+}
+
+/* 🌗 Theme toggle button */
+.theme-toggle button {
+  background: linear-gradient(90deg, #2e7d32, #43a047);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 18px;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 6px rgba(46, 125, 50, 0.2);
+}
+
+.theme-toggle button:hover {
+  background: linear-gradient(90deg, #43a047, #66bb6a);
+  transform: translateY(-2px);
+}
+
+/* 🌐 Language dropdown */
+.lang-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.lang-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  color: #2e7d32;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.lang-btn:hover,
+.lang-btn[aria-expanded="true"] {
+  background: #f3f9f3;
+  border-color: #43a047;
+}
+
+.lang-menu {
+  position: absolute;
+  top: 105%;
+  left: 0;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  display: none;
+  flex-direction: column;
+  min-width: 150px;
+  z-index: 1000;
+  overflow: hidden;
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+.lang-menu[aria-hidden="false"] {
+  display: flex;
+}
+
+.lang-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  font-size: 14px;
+  padding: 10px 14px;
+  cursor: pointer;
+  color: #333;
+  transition: all 0.25s ease;
+}
+
+.lang-item:hover {
+  background: #f3f9f3;
+  color: #2e7d32;
+  transform: translateX(2px);
+}
+
+.lang-item span:first-child {
+  font-size: 18px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================================
+   🌾 KrishiConnect - Farmer Education Hub (CSS)
+   ============================================================ */
+
+body {
+  font-family: "Poppins", sans-serif;
+  background: #f3f7f3;
+  padding: 30px;
+  color: #333;
+}
+
+/* --- Section Styling --- */
+#educ {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  padding: 24px;
+  transition: 0.3s ease all;
+}
+.card:hover {
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+}
+.section-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2e7d32;
+}
+.muted {
+  color: #666;
+  font-size: 0.9rem;
+  margin-top: 6px;
+}
+
+/* --- Button Styles --- */
+.refresh-btn {
+  background: linear-gradient(90deg, #2e7d32, #43a047);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+.refresh-btn:hover {
+  background: linear-gradient(90deg, #43a047, #66bb6a);
+}
+
+/* --- Video Grid --- */
+#videoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.video-card {
+  background: #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.video-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+}
+.video-thumb img {
+  width: 100%;
+  display: block;
+}
+.video-meta {
+  padding: 10px 12px;
+  text-align: center;
+}
+.video-meta h3 {
+  font-size: 1rem;
+  margin: 5px 0;
+  color: #2e7d32;
+}
+.video-meta p {
+  font-size: 0.85rem;
+  color: #555;
+}
+
+/* --- Popup Video Player --- */
+#videoOverlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.8);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+#videoPopup {
+  position: relative;
+  width: 90%;
+  max-width: 800px;
+  background: #000;
+  border-radius: 10px;
+  overflow: hidden;
+}
+#videoInner {
+  width: 100%;
+  aspect-ratio: 16/9;
+}
+#closeVideoBtn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #fff;
+  color: #000;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+#closeVideoBtn:hover {
+  background: #f3f3f3;
+}
+</style>
+</head>
+<body data-theme="light">
+
+<!-- =========================
+     Topbar & Navigation (language dropdown placed beside theme toggle)
+     ========================= -->
+<div class="topbar">
+  <nav class="nav" id="mainNav">
+    <div class="controls-left">
+      <div class="theme-toggle" aria-hidden="true">
+        <button id="navThemeToggle" title="Toggle dark / light">🌙 / ☀️</button>
+      </div>
+
+      <!-- Language dropdown with small flags -->
+      <div class="lang-dropdown" id="langDropdownWrap" aria-haspopup="true">
+        <button class="lang-btn" id="langBtn" aria-expanded="false" title="Language">
+          <span id="langFlag">🇬🇧</span>
+          <span id="langLabel">English</span>
+          <span style="margin-left:6px">▾</span>
+        </button>
+        <div class="lang-menu" id="langMenu" role="menu" aria-hidden="true">
+          <button class="lang-item" data-lang="en" role="menuitem"><span>🇬🇧</span><span>English</span></button>
+          <button class="lang-item" data-lang="hi" role="menuitem"><span>🇮🇳</span><span>हिंदी</span></button>
+          <button class="lang-item" data-lang="kn" role="menuitem"><span>🇮🇳</span><span>ಕನ್ನಡ</span></button>
+        </div>
+      </div>
+    </div>
+
+    <a href="#home" class="active" data-i18n="nav.home">Home</a>
+    <a href="#news" data-i18n="nav.news">News</a>
+    <a href="#market" data-i18n="nav.market">Market</a>
+    <a href="#weather" data-i18n="nav.weather">Weather</a>
+    <a href="#apmc" data-i18n="nav.apmc">APMC</a>
+    <a href="#farmlinks" data-i18n="nav.farmlinks">Market</a>
+    <a href="#educ" data-i18n="nav.educ">Education</a>
+    <a href="#fertilizer" data-i18n="nav.fertilizer">Fertilizer</a>
+    <a href="#advisory" data-i18n="nav.advisory">Tips</a>
+    <a href="#crop" data-i18n="nav.crop">Disease</a>
+    <a href="#help" data-i18n="nav.help">Support</a>
+  </nav>
+</div>
+
+<!-- =========================
+     Hero
+     ========================= -->
+<header class="hero" id="home">
+  <h1 class="hero-title"><span class="krishi" data-i18n="hero.krishi">🌾 KRISHI</span> <span class="connect" data-i18n="hero.connect">CONNECT</span></h1>
+  <p class="hero-sub" data-i18n="hero.sub">Empowering farmers with real-time insights & guidance 🌱🚜</p>
+</header>
+
+<!-- =========================
+     Main container (all sections)
+     ========================= -->
+<main class="container">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+<!-- =====================================================
+🌾 KrishiConnect — Upgraded Multilingual Agriculture Dashboard
+(Frontend Only — No Backend Required)
+===================================================== -->
+
+<section id="news" class="block fade-up">
+  <div class="card">
+
+    <!-- 🌐 HEADER -->
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="section-title">Krishi Connect — Agriculture News</div>
+      <button class="refresh-btn" id="refreshNewsBtn" style="margin-left:auto;">🔄 Refresh</button>
+    </div>
+
+    <p class="muted">
+      Latest agriculture headlines in Hindi, English, Kannada, Tamil, Telugu, Malayalam, Marathi, Gujarati, Punjabi, Bengali, Odia & Urdu 📰
+    </p>
+
+    
+    <!-- 🏷 LANGUAGE TABS -->
+    <div id="langTabs" class="lang-tabs">
+      <!-- Tabs auto-generated by JS -->
+    </div>
+
+    <!-- 🔍 SEARCH -->
+    <div style="margin-top:10px;">
+      <input id="newsSearch" type="text" placeholder="🔎 Search agriculture news..." class="search-bar"/>
+    </div>
+
+    
+    <!-- 🗞 NEWS AREA -->
+    <div id="news-container">
+      <ul id="news-list"></ul>
+      <div id="lastUpdated" class="last-updated">⏱ Last updated: Just now</div>
+    </div>
+
+    
+    <!-- 🌤 WEATHER + 💰 MANDI INFO -->
+    <div id="info-row">
+      <div class="info-card">
+        <h3>🌤 Live Weather</h3>
+        <p id="weatherTip">Loading weather...</p>
+      </div>
+      <div class="info-card">
+        <h3>💰 Live Mandi Prices</h3>
+        <p id="mandiTip">Loading mandi rates...</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+
+<!-- =====================================================
+🌾 STYLE — Fully Upgraded UI
+===================================================== -->
+<style>
+.lang-tabs {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+.lang-tab {
+  padding:6px 12px;
+  background:#e8f5e9;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:600;
+  border:1px solid #c8e6c9;
+  transition:0.2s;
+}
+.lang-tab.active {
+  background:#2e7d32;
+  color:white;
+  border-color:#1b5e20;
+}
+#news-container {
+  overflow:hidden;
+  height:210px;
+  margin-top:15px;
+  position:relative;
+}
+#news-list {
+  list-style:none;
+  margin:0;
+  padding:0;
+  animation:scrollNews 14s linear infinite;
+}
+#news-list:hover { animation-play-state:paused; }
+#news-list li {
+  padding:8px 0;
+  white-space:nowrap;
+  font-size:1rem;
+}
+#news-list a {
+  color:#2e7d32;
+  text-decoration:none;
+  font-weight:600;
+}
+#news-list a:hover {
+  color:#1b5e20;
+  text-decoration:underline;
+}
+.last-updated {
+  font-size:0.85rem;
+  text-align:right;
+  color:#555;
+  margin-top:5px;
+}
+@keyframes scrollNews {
+  0% { transform:translateY(0); }
+  100% { transform:translateY(-50%); }
+}
+.search-bar {
+  width:100%;
+  padding:8px 12px;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+.info-card {
+  flex:1;
+  min-width:240px;
+  background:#f9faf9;
+  border:1px solid #d6e9d7;
+  border-radius:12px;
+  padding:12px;
+}
+.info-card h3 {
+  margin:0 0 6px;
+  color:#2e7d32;
+}
+#info-row {
+  margin-top:15px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.lang-tag {
+  background:#2e7d32;
+  color:white;
+  padding:2px 6px;
+  font-size:0.75rem;
+  border-radius:5px;
+  margin-right:8px;
+}
+</style>
+
+
+
+<!-- =====================================================
+🌾 SCRIPT — Multilingual RSS + Search + Tabs + Weather + Mandi
+===================================================== -->
+<script>
+
+const languages = [
+  "Hindi", "English", "Kannada", "Tamil", "Telugu",
+  "Malayalam", "Marathi", "Gujarati", "Punjabi",
+  "Bengali", "Odia", "Urdu"
+];
+
+let currentLanguage = "Hindi";
+
+function loadTabs() {
+  const box = document.getElementById("langTabs");
+  box.innerHTML = "";
+
+  languages.forEach(lang => {
+    const t = document.createElement("div");
+    t.className = "lang-tab" + (lang === currentLanguage ? " active" : "");
+    t.textContent = lang;
+    t.onclick = () => {
+      currentLanguage = lang;
+      document.querySelectorAll(".lang-tab").forEach(e => e.classList.remove("active"));
+      t.classList.add("active");
+      loadNews();
+    };
+    box.appendChild(t);
+  });
+}
+
+
+// --------------------------------------------
+// 🌾 LOAD NEWS (GNews API → Flask)
+// --------------------------------------------
+async function loadNews() {
+  const list = document.getElementById("news-list");
+  list.innerHTML = `<li>Loading...</li>`;
+
+  const res = await fetch(`http://127.0.0.1:5000/news/${currentLanguage}`);
+  const data = await res.json();
+
+  list.innerHTML = "";
+
+  if (!data.articles || data.articles.length === 0) {
+    list.innerHTML = `<li>No news found.</li>`;
+    return;
+  }
+
+  data.articles.forEach(n => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <span class="lang-tag">${currentLanguage}</span>
+      <a href="${n.url}" target="_blank">${n.title}</a>
+    `;
+    list.appendChild(li);
+  });
+
+  // Duplicate for scroll effect
+  list.append(...list.cloneNode(true).childNodes);
+
+  document.getElementById("lastUpdated").textContent =
+    "⏱ Updated: " + new Date().toLocaleTimeString();
+}
+
+
+// --------------------------------------------
+// 🌦 Weather
+// --------------------------------------------
+async function loadWeather() {
+  const res = await fetch("http://127.0.0.1:5000/weather");
+  const data = await res.json();
+
+  if (!data.temperature) {
+    document.getElementById("weatherTip").textContent = "Weather unavailable";
+    return;
+  }
+
+  document.getElementById("weatherTip").textContent =
+    `🌡 Temp ${data.temperature}°C | 🌬 ${data.windspeed} km/h`;
+}
+
+
+// --------------------------------------------
+// 💰 Mandi Data
+// --------------------------------------------
+async function loadMandi() {
+  const res = await fetch("http://127.0.0.1:5000/mandi");
+  const data = await res.json();
+
+  if (!Array.isArray(data)) {
+    document.getElementById("mandiTip").textContent = "Mandi unavailable.";
+    return;
+  }
+
+  document.getElementById("mandiTip").textContent =
+    data.map(x => `${x.commodity} ₹${x.modal_price}/q (${x.market})`).join(" | ");
+}
+
+
+// Refresh Button
+document.getElementById("refreshNewsBtn").onclick = () => {
+  loadNews();
+  loadWeather();
+  loadMandi();
+};
+
+
+// INIT
+document.addEventListener("DOMContentLoaded", () => {
+  loadTabs();
+  loadNews();
+  loadWeather();
+  loadMandi();
+});
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ==============================
+📈 Market / Mandi Live Rates (Hybrid Table View)
+============================== -->
+<section id="market" class="block fade-up">
+  <div class="card">
+    <div style="display:flex;align-items:center">
+      <div class="section-title">📈 Market / Mandi Rates (India)</div>
+      <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="refresh-btn" id="fetchMarketBtn">🔄 Refresh</button>
+        <button class="refresh-btn" id="openAgmarknetModalBtn">🌐 More Market Links</button>
+      </div>
+    </div>
+    <p class="muted">Live mandi prices from reliable Indian sources. Click “More Market Links” for official portals.</p>
+
+    <!-- Table -->
+    <div class="market-table-container">
+      <table id="market-table">
+        <thead>
+          <tr>
+            <th>Commodity</th>
+            <th>Price (₹/Quintal)</th>
+            <th>Market</th>
+            <th>State</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody id="market-body">
+          <tr><td colspan="5">⏳ Loading current mandi rates...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 🌾 Quick Links Modal -->
+<div id="agmarknetModal" class="modal-overlay">
+  <div class="modal-content">
+    <button id="closeAgmarknetModalBtn" class="modal-close">✖</button>
+    <h3>🌾 Official Agriculture Market Links</h3>
+    <p>Visit official portals for real-time mandi data across states:</p>
+    <ul>
+      <li><a href="https://agmarknet.gov.in/" target="_blank">🇮🇳 Agmarknet Official Portal</a></li>
+      <li><a href="https://data.gov.in/catalog/current-daily-price-various-commodities-various-markets-mandi" target="_blank">🗂 Data.gov.in Mandi Prices</a></li>
+      <li><a href="https://krishimaratavahini.karnataka.gov.in/" target="_blank">🌾 Karnataka Krishi Marata Vahini</a></li>
+      <li><a href="https://tnagmark.tn.gov.in/" target="_blank">🌿 Tamil Nadu Agri Market</a></li>
+      <li><a href="https://agrimarketing.ap.gov.in/" target="_blank">🌴 Andhra Pradesh Agri Market</a></li>
+      <li><a href="https://market.todaypricerates.com/mandi/" target="_blank">📊 Today’s Mandi Price (All India)</a></li>
+    </ul>
+  </div>
+</div>
+
+<style>
+/* =============================
+📊 Market Rates Styling
+============================= */
+.market-table-container {
+  overflow-x: auto;
+  margin-top: 15px;
+}
+
+#market-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+#market-table th, #market-table td {
+  border: 1px solid #ddd;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+#market-table th {
+  background: #2e7d32;
+  color: #fff;
+  font-weight: 600;
+}
+
+#market-table tr:nth-child(even) {
+  background: #f7f9f7;
+}
+
+#market-table tr:hover {
+  background: #e8f5e9;
+  transition: 0.2s ease;
+}
+
+/* 🌾 Modal styling */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.8);
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.modal-content {
+  background: #fff;
+  border-radius: 10px;
+  padding: 30px;
+  width: 90%;
+  max-width: 600px;
+  text-align: center;
+}
+
+.modal-content h3 {
+  color: #2e7d32;
+}
+
+.modal-content ul {
+  list-style: none;
+  padding: 0;
+  line-height: 1.8;
+}
+
+.modal-content ul a {
+  color: #2e7d32;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.modal-content ul a:hover {
+  text-decoration: underline;
+}
+
+.modal-close {
+  float: right;
+  background: #f44336;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+</style>
+
+<script>
+async function loadMarketRates() {
+  const body = document.getElementById("market-body");
+  body.innerHTML = `<tr><td colspan="5">⏳ Fetching latest mandi rates...</td></tr>`;
+
+  // Multiple public open sources
+  const sources = [
+    "https://market.todaypricerates.com/mandi/",
+    "https://www.commodityonline.com/mandiprices/",
+    "https://data.gov.in/catalog/current-daily-price-various-commodities-various-markets-mandi"
+  ];
+
+  for (const src of sources) {
+    try {
+      const res = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(src));
+      const text = await res.text();
+
+      // Try basic pattern extraction
+      const rows = text.match(/([A-Za-z\s]+)\s*(₹|Rs\.?)\s?(\d{3,5})/g);
+      if (rows && rows.length > 5) {
+        body.innerHTML = "";
+        rows.slice(0, 8).forEach((r) => {
+          const [commodity, , price] = r.split(/₹|Rs\.?/);
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${commodity.trim()}</td>
+            <td>₹${price.trim()}</td>
+            <td>Various Markets</td>
+            <td>India</td>
+            <td><a href="${src}" target="_blank" style="color:#2e7d32;font-weight:600;">Source</a></td>
+          `;
+          body.appendChild(tr);
+        });
+        return; // Stop once successful
+      }
+    } catch (e) {
+      console.warn("Failed to fetch:", src, e);
+    }
+  }
+
+  // Fallback data
+  const fallback = [
+    {commodity:"Wheat",price:2300,market:"Delhi",state:"Delhi"},
+    {commodity:"Rice",price:2850,market:"Bangalore",state:"Karnataka"},
+    {commodity:"Maize",price:1950,market:"Pune",state:"Maharashtra"},
+    {commodity:"Cotton",price:4200,market:"Rajkot",state:"Gujarat"},
+    {commodity:"Tomato",price:2200,market:"Hyderabad",state:"Telangana"},
+    {commodity:"Onion",price:2400,market:"Chennai",state:"Tamil Nadu"},
+    {commodity:"Potato",price:1800,market:"Kanpur",state:"UP"},
+    {commodity:"Banana",price:3000,market:"Guntur",state:"AP"}
+  ];
+
+  body.innerHTML = "";
+  fallback.forEach(f => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${f.commodity}</td>
+      <td>₹${f.price}</td>
+      <td>${f.market}</td>
+      <td>${f.state}</td>
+      <td><a href="https://market.todaypricerates.com/vegetables-daily-price" target="_blank" style="color:#2e7d32;font-weight:600;">Source</a></td>
+    `;
+    body.appendChild(tr);
+  });
+}
+
+// Modal controls
+document.getElementById("fetchMarketBtn").addEventListener("click", loadMarketRates);
+document.getElementById("openAgmarknetModalBtn").addEventListener("click", () => {
+  document.getElementById("agmarknetModal").style.display = "flex";
+});
+document.getElementById("closeAgmarknetModalBtn").addEventListener("click", () => {
+  document.getElementById("agmarknetModal").style.display = "none";
+});
+
+document.addEventListener("DOMContentLoaded", loadMarketRates);
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- -----------------------
+🌦️ Weather & Farm Suggestions Section
+----------------------- -->
+<section id="weather" class="block fade-up">
+  <div class="card">
+    <div class="section-title">🌤️ Weather & Farm Suggestions</div>
+    <p class="muted">Check current weather, 5-day forecast, and smart farm advice by city</p>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <input id="cityInput" placeholder="Enter city (e.g. Delhi)" style="flex:1;">
+      <button class="refresh-btn" id="weatherCheckBtn">🔍 Check Weather</button>
+    </div>
+
+    <div id="weather-results" style="margin-top:12px;">
+      <ul id="weather-list"><li>Enter a city to get weather updates...</li></ul>
+      <h4 id="forecastTitle" style="margin-top:15px;color:#2e7d32;display:none;">📅 5-Day Forecast</h4>
+      <div id="forecastGrid"></div>
+      <h4 id="suggestionTitle" style="margin-top:15px;color:#2e7d32;display:none;">💡 Smart Farm Suggestions</h4>
+      <ul id="farmSuggestions"></ul>
+    </div>
+  </div>
+</section>
+
+<style>
+#weather .card {
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+  padding: 20px;
+}
+#weather-list, #farmSuggestions {
+  list-style: none;
+  padding-left: 0;
+}
+#weather-list li, #farmSuggestions li {
+  margin: 6px 0;
+  font-size: 1rem;
+  color: #333;
+}
+#forecastGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.forecastCard {
+  background: #f9faf9;
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.forecastCard span {
+  display: block;
+  font-size: 0.9rem;
+  color: #555;
+}
+.weather-icon {
+  font-size: 1.3rem;
+  margin-bottom: 4px;
+}
+</style>
+
+<script>
+/* ============================================================
+🌾 KrishiConnect — Live Weather + 5-Day Forecast + Suggestions
+============================================================ */
+
+async function loadWeatherByCity(city) {
+  const listEl = document.getElementById("weather-list");
+  const forecastEl = document.getElementById("forecastGrid");
+  const suggestionsEl = document.getElementById("farmSuggestions");
+  const forecastTitle = document.getElementById("forecastTitle");
+  const suggestionTitle = document.getElementById("suggestionTitle");
+
+  listEl.innerHTML = `<li>⏳ Fetching weather for <b>${city}</b>...</li>`;
+  forecastEl.innerHTML = "";
+  suggestionsEl.innerHTML = "";
+  forecastTitle.style.display = "none";
+  suggestionTitle.style.display = "none";
+
+  try {
+    // Step 1: City → lat/lon
+    const geo = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(city)}&limit=1`
+    ).then(r => r.json());
+    if (!geo[0]) {
+      listEl.innerHTML = `<li>⚠️ City not found. Try another.</li>`;
+      return;
+    }
+
+    const { lat, lon } = geo[0];
+
+    // Step 2: Fetch current + 5-day forecast
+    const wres = await fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weathercode&timezone=Asia/Kolkata`
+    ).then(r => r.json());
+
+    const cw = wres.current_weather;
+    const daily = wres.daily;
+    if (!cw) throw new Error("No weather data");
+
+    // Step 3: Current weather
+    const icon = weatherIcon(cw.weathercode);
+    const desc = weatherDesc(cw.weathercode);
+    listEl.innerHTML = `
+      <li><strong>📍 City:</strong> ${city}</li>
+      <li><strong>${icon} Temperature:</strong> ${cw.temperature} °C</li>
+      <li><strong>💨 Wind Speed:</strong> ${cw.windspeed} km/h</li>
+      <li><strong>🌦️ Condition:</strong> ${desc}</li>
+      <li><small>🕒 Updated: ${new Date(cw.time).toLocaleString("en-IN")}</small></li>
+    `;
+
+    // Step 4: 5-day forecast
+    forecastTitle.style.display = "block";
+    forecastEl.innerHTML = "";
+    for (let i = 0; i < daily.time.length; i++) {
+      const date = new Date(daily.time[i]).toDateString().slice(0, 10);
+      const icon = weatherIcon(daily.weathercode[i]);
+      forecastEl.innerHTML += `
+        <div class="forecastCard">
+          <div class="weather-icon">${icon}</div>
+          <strong>${date}</strong>
+          <span>🌡️ ${daily.temperature_2m_min[i]}°C - ${daily.temperature_2m_max[i]}°C</span>
+          <span>💧 ${daily.precipitation_sum[i]} mm rain</span>
+        </div>
+      `;
+    }
+
+    // Step 5: Generate farm suggestions
+    const rain = daily.precipitation_sum[0];
+    const maxTemp = daily.temperature_2m_max[0];
+    const minTemp = daily.temperature_2m_min[0];
+    const code = cw.weathercode;
+    const suggestions = getFarmSuggestions(rain, maxTemp, minTemp, code);
+
+    suggestionTitle.style.display = "block";
+    suggestionsEl.innerHTML = suggestions.map(s => `<li>🌾 ${s}</li>`).join("");
+
+  } catch (err) {
+    console.error(err);
+    listEl.innerHTML = `<li>❌ Error fetching weather. Please try again.</li>`;
+  }
+}
+
+function weatherDesc(code) {
+  const map = {
+    0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+    45: "Fog", 48: "Rime fog", 51: "Light drizzle", 53: "Drizzle", 55: "Dense drizzle",
+    61: "Light rain", 63: "Moderate rain", 65: "Heavy rain",
+    80: "Rain showers", 81: "Moderate showers", 82: "Heavy showers",
+    95: "Thunderstorm", 96: "Thunderstorm (hail)", 99: "Severe thunderstorm"
+  };
+  return map[code] || "Unknown";
+}
+
+function weatherIcon(code) {
+  if ([0, 1].includes(code)) return "☀️";
+  if ([2, 3].includes(code)) return "⛅";
+  if ([45, 48].includes(code)) return "🌫️";
+  if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return "🌧️";
+  if ([95, 96, 99].includes(code)) return "⛈️";
+  return "🌍";
+}
+
+// 💡 Smart Farm Suggestions
+function getFarmSuggestions(rain, max, min, code) {
+  const tips = [];
+
+  // Rain-related
+  if (rain > 10) tips.push("Heavy rain expected — avoid fertilizer application today.");
+  else if (rain > 2) tips.push("Light showers predicted — postpone pesticide spraying.");
+  else tips.push("No rain expected — good day for irrigation or sowing.");
+
+  // Temperature
+  if (max > 35) tips.push("High temperature — irrigate early morning or late evening.");
+  if (min < 15) tips.push("Cool night — protect seedlings from cold stress.");
+
+  // Weather condition
+  if ([45, 48].includes(code)) tips.push("Fog conditions — delay pesticide use until 10 AM.");
+  if ([95, 96, 99].includes(code)) tips.push("Thunderstorms likely — store harvested produce safely.");
+
+  // Default general tip
+  if (tips.length === 0) tips.push("Weather is favorable for most field operations.");
+
+  return tips;
+}
+
+// 🎯 Event handlers
+document.getElementById("weatherCheckBtn").addEventListener("click", () => {
+  const city = document.getElementById("cityInput").value.trim();
+  if (!city) {
+    alert("Please enter a city name!");
+    return;
+  }
+  loadWeatherByCity(city);
+});
+document.getElementById("cityInput").addEventListener("keypress", (e) => {
+  if (e.key === "Enter") document.getElementById("weatherCheckBtn").click();
+});
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ===============================
+🌾 KrishiConnect — APMC, Seed & Fertilizer Finder (NEW Clean Version)
+=============================== -->
+<section id="apmc">
+  <h1>🗺️ APMC, Seed & Fertilizer Centers</h1>
+
+  <div class="controls">
+    <button id="refreshLocationBtn" class="refreshLocationBtn">📍 My Location</button>
+    <input id="cityInputs" class="cityInputs" type="text" placeholder="Enter city (e.g. Hubli)" />
+    <button id="searchCityBtn" class="searchCityBtn">🔎 Search City</button>
+  </div>
+
+  <div id="mapStatus" style="display:none;"></div>
+  <div id="map"></div>
+  <div id="apmcList"></div>
+</section>
+
+<!-- ✅ MapLibre -->
+<link href="https://unpkg.com/maplibre-gl@3.3.1/dist/maplibre-gl.css" rel="stylesheet" />
+<script src="https://unpkg.com/maplibre-gl@3.3.1/dist/maplibre-gl.js"></script>
+
+<style>
+/* ===============================
+🌾 KrishiConnect — APMC Map Section
+=============================== */
+
+#apmc-map-section {
+  font-family: "Poppins", sans-serif;
+  background: #f9faf9;
+  padding: 25px;
+  border-radius: 16px;
+  margin: 30px auto;
+  max-width: 1100px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+#apmc-map-section h1 {
+  text-align: center;
+  color: #2e7d32;
+  margin-bottom: 20px;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+
+button {
+  background: linear-gradient(90deg, #2e7d32, #43a047);
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+button:hover {
+  background: linear-gradient(90deg, #43a047, #66bb6a);
+  transform: translateY(-1px);
+}
+
+input {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  width: 220px;
+  outline: none;
+  transition: 0.2s;
+}
+
+input:focus {
+  border-color: #43a047;
+  box-shadow: 0 0 4px rgba(67, 160, 71, 0.3);
+}
+
+#map {
+  height: 450px;
+  width: 100%;
+  border-radius: 12px;
+  border: 2px solid #dcecdc;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  transform: translateZ(0); /* Prevents reflow jump */
+  will-change: transform;
+}
+
+#mapStatus {
+  text-align: center;
+  font-weight: 600;
+  margin: 10px;
+  color: #2e7d32;
+}
+
+#apmcList {
+  margin: 10px auto;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  padding: 10px 15px;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.apmc-item {
+  padding: 6px 0;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.apmc-item:hover {
+  background: #f3f9f3;
+}
+
+/* ===============================
+🚫 Anti-scroll / Stability Fixes
+=============================== */
+
+html, body {
+  scroll-behavior: auto !important;       /* Disable smooth auto-scroll to inputs */
+  overscroll-behavior: none !important;   /* Prevent bounce-scroll */
+}
+
+#apmc-map-section {
+  overscroll-behavior: contain !important; /* Stop parent scroll chaining */
+  scroll-margin: 0 !important;
+  scroll-padding: 0 !important;
+}
+
+#apmc-map-section * {
+  scroll-margin: 0 !important;
+  overscroll-behavior: contain;
+}
+
+/* Prevents Chrome autofill or focus from causing jump */
+input, button, select, textarea {
+  scroll-margin: 0 !important;
+  scroll-padding: 0 !important;
+}
+
+</style>
+
+
+
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  let map;
+  let userMarker = null;
+  let apmcMarkers = [];
+  const MAP_KEY = "L1vYSsQN8VRVYR1zdDaO"; // 🔑 Replace with your MapTiler key if you have one
+
+  // ✅ Initialize Map
+  function initMap() {
+    map = new maplibregl.Map({
+      container: "map",
+      style: `https://api.maptiler.com/maps/streets/style.json?key=${MAP_KEY}`,
+      center: [78.9629, 20.5937],
+      zoom: 5,
+    });
+    map.addControl(new maplibregl.NavigationControl(), "top-right");
+    showStatus("✅ Map loaded successfully.");
+  }
+
+  // ✅ Show status messages
+  function showStatus(msg, color = "#2e7d32") {
+    const el = document.getElementById("mapStatus");
+    el.style.display = "block";
+    el.style.color = color;
+    el.textContent = msg;
+  }
+
+  // ✅ Locate user position
+  async function locateUser() {
+    showStatus("📍 Getting your location...");
+    if (!navigator.geolocation) {
+      showStatus("⚠️ Geolocation not supported.", "red");
+      return null;
+    }
+    return new Promise((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          clearAllMarkers();
+          userMarker = new maplibregl.Marker({ color: "#1e88e5" })
+            .setLngLat([longitude, latitude])
+            .setPopup(new maplibregl.Popup().setHTML("👨‍🌾 You are here"))
+            .addTo(map);
+          smoothFlyTo(longitude, latitude, 12);
+          showStatus("✅ Location found!");
+          resolve({ lat: latitude, lon: longitude });
+        },
+        (err) => {
+          console.error(err);
+          showStatus("⚠️ Location access denied.", "red");
+          resolve(null);
+        }
+      );
+    });
+  }
+
+  // ✅ Manually added APMC data
+  const fallbackAPMC = {
+    gadag: [
+      { name: "APMC Gadag Main Yard", lat: 15.4225394, lon: 75.6449672, type: "APMC" },
+      { name: "Seed & Fertilizer Center Gadag", lat: 15.4329, lon: 75.6308, type: "Market" },
+      { name: "Gadag Agricultural Market", lat: 15.4315, lon: 75.6280, type: "Market" },
+      { name: "Gadag Sub Market Yard", lat: 15.434, lon: 75.627, type: "APMC" },
+      { name: "Agro Machinery Store Gadag", lat: 15.429, lon: 75.631, type: "Market" },
+    ],
+    hubli: [{ name: "APMC Hubballi", lat: 15.3647, lon: 75.124, type: "APMC" }],
+    belagavi: [{ name: "Belagavi APMC Yard", lat: 15.8497, lon: 74.4977, type: "APMC" }],
+    dharwad: [{ name: "APMC Dharwad", lat: 15.4589, lon: 75.015, type: "APMC" }],
+  };
+
+  // ✅ Fetch Nearby APMC (optional)
+  async function fetchNearbyAPMC(lat, lon) {
+    const query = `
+      [out:json][timeout:25];
+      (
+        node["name"~"APMC|Krishi|Agri|Seed|Fertilizer",i](around:100000,${lat},${lon});
+      );
+      out center;`;
+
+    try {
+      const res = await fetch("https://overpass-api.de/api/interpreter", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "data=" + encodeURIComponent(query),
+      });
+      const data = await res.json();
+      return (data.elements || []).map((p) => ({
+        name: p.tags.name || "Unnamed Center",
+        lat: p.lat || p.center?.lat,
+        lon: p.lon || p.center?.lon,
+        type:
+          /APMC/i.test(p.tags.name)
+            ? "APMC"
+            : /Fertilizer|Seed/i.test(p.tags.name)
+            ? "Fertilizer/Seed Store"
+            : "Agri Office",
+      }));
+    } catch (e) {
+      console.error(e);
+      showStatus("⚠️ Overpass API error.", "red");
+      return [];
+    }
+  }
+
+  // ✅ Clear all markers
+  function clearAllMarkers() {
+    if (userMarker) {
+      userMarker.remove();
+      userMarker = null;
+    }
+    apmcMarkers.forEach((m) => m.remove());
+    apmcMarkers = [];
+    document.getElementById("apmcList").innerHTML = "";
+  }
+
+  // ✅ Show markers and list
+  function showAPMCMarkets(places) {
+    const list = document.getElementById("apmcList");
+    list.innerHTML = "";
+
+    places.forEach((place) => {
+      const marker = new maplibregl.Marker({
+        color:
+          place.type === "APMC"
+            ? "#e53935"
+            : place.type.includes("Market")
+            ? "#8e24aa"
+            : "#43a047",
+      })
+        .setLngLat([place.lon, place.lat])
+        .setPopup(new maplibregl.Popup().setHTML(`<b>${place.name}</b><br>${place.type}`))
+        .addTo(map);
+
+      apmcMarkers.push(marker);
+
+      const item = document.createElement("div");
+      item.className = "apmc-item";
+      item.innerHTML = `🌾 <b>${place.name}</b> — <small>${place.type}</small>`;
+      item.onclick = () => {
+        smoothFlyTo(place.lon, place.lat, 14);
+        marker.togglePopup();
+      };
+      list.appendChild(item);
+    });
+  }
+
+  // ✅ Smooth, scroll-proof fly animation
+  function smoothFlyTo(lon, lat, zoom = 12) {
+    const scrollY = window.scrollY;
+    const scrollX = window.scrollX;
+
+    document.body.style.overflow = "hidden"; // freeze page scroll
+    map.flyTo({ center: [lon, lat], zoom, essential: true });
+
+    setTimeout(() => {
+      window.scrollTo(scrollX, scrollY);
+      document.body.style.overflow = "auto"; // restore after animation
+    }, 1000); // map.flyTo duration ≈ 1s
+  }
+
+  // ✅ Search City (no scroll or jump)
+  async function searchCity(event) {
+    if (event) event.preventDefault();
+
+    const cityInput = document.getElementById("cityInputs");
+    const city = cityInput.value.trim().toLowerCase();
+
+    if (!city) {
+      showStatus("⚠️ Please enter a city name.", "red");
+      return;
+    }
+
+    cityInput.blur();
+    clearAllMarkers();
+    showStatus(`🔎 Searching "${city}"...`);
+
+    try {
+      const geo = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(city)}`
+      ).then((r) => r.json());
+
+      if (!geo[0]) {
+        showStatus("❌ City not found.", "red");
+        return;
+      }
+
+      const lat = parseFloat(geo[0].lat);
+      const lon = parseFloat(geo[0].lon);
+
+      smoothFlyTo(lon, lat, 12);
+
+      userMarker = new maplibregl.Marker({ color: "#1e88e5" })
+        .setLngLat([lon, lat])
+        .setPopup(new maplibregl.Popup().setHTML(`📍 ${geo[0].display_name}`))
+        .addTo(map)
+        .togglePopup();
+
+      showStatus(`📍 Centered on ${geo[0].display_name}`);
+
+      let places = fallbackAPMC[city] || [];
+      if (!places.length) {
+        places = await fetchNearbyAPMC(lat, lon);
+        if (!places.length) showStatus("⚠️ No APMC centers found near this city.", "red");
+      } else {
+        showStatus(`✅ Showing manually added APMC centers for ${city}`, "#2e7d32");
+      }
+
+      showAPMCMarkets(places);
+    } catch (err) {
+      console.error(err);
+      showStatus("⚠️ Error loading city data.", "red");
+    }
+  }
+
+  // ✅ Initialize
+  initMap();
+
+  // ✅ Event listeners
+  document.getElementById("refreshLocationBtn").addEventListener("click", async (e) => {
+    e.preventDefault();
+    const loc = await locateUser();
+    if (!loc) return;
+    const places = await fetchNearbyAPMC(loc.lat, loc.lon);
+    showAPMCMarkets(places);
+  });
+
+  document.getElementById("searchCityBtn").addEventListener("click", (e) => {
+    e.preventDefault();
+    searchCity(e);
+  });
+
+  document.getElementById("cityInputs").addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      searchCity(e);
+    }
+  });
+});
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <!-- -----------------------
+     Market Links (New - Upgraded)
+     ----------------------- -->
+<section id="farmlinks" class="block fade-up">
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="section-title" data-i18n="farmlinks.title">
+        🚜 Market Links — Buy / Sell / Rent
+      </div>
+    </div>
+
+    <p class="muted" data-i18n="farmlinks.muted">
+      Open the official farmer portal to browse buy/sell/rent offers (embedded modal). Client-side listings demo below.
+    </p>
+
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="refresh-btn"
+              id="openFarmerPortalBtn"
+              data-i18n="farmlinks.openPortal">
+        Open Farmer Portal (Popup)
+      </button>
+      <button class="refresh-btn"
+              id="openFarmerPortalTabBtn"
+              data-i18n="farmlinks.openPortalTab">
+        Open Farmer Portal (New Tab)
+      </button>
+    </div>
+
+    <hr style="margin:12px 0">
+
+    <div class="grid-2" style="margin-top:10px">
+      <!-- Left: Post listing form -->
+      <div>
+        <div style="display:flex;gap:8px;flex-direction:column">
+          <input id="listingName"
+                 autocomplete="name"
+                 placeholder="Your name"
+                 data-i18n-placeholder="listings.name">
+
+          <input id="listingPhone"
+                 autocomplete="tel"
+                 placeholder="Phone (10 digits)"
+                 data-i18n-placeholder="listings.phone">
+
+          <select id="listingType">
+            <option value="sell" data-i18n="listings.sell">Sell Produce</option>
+            <option value="buy" data-i18n="listings.buy">Buy Produce</option>
+            <option value="rent" data-i18n="listings.rent">Rent Machinery</option>
+            <option value="offer_rent" data-i18n="listings.offer_rent">Offer Machinery for Rent</option>
+          </select>
+
+          <input id="listingTitle"
+                 placeholder="Title (e.g., 'Wheat - 10 quintal')"
+                 data-i18n-placeholder="listings.title">
+
+          <textarea id="listingDesc"
+                    placeholder="Description (location, price, availability)"
+                    rows="4"
+                    data-i18n-placeholder="listings.desc"></textarea>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="refresh-btn"
+                    id="postListingBtn"
+                    data-i18n="listings.post">
+              Post Listing
+            </button>
+            <button class="refresh-btn"
+                    id="clearListingBtn"
+                    data-i18n="listings.clear">
+              Clear
+            </button>
+          </div>
+
+          <div id="listingMsg"
+               style="margin-top:8px;color:var(--accent);font-weight:700"></div>
+        </div>
+      </div>
+
+      <!-- Right: Recent listings -->
+      <div>
+        <div style="margin-bottom:8px;font-weight:700"
+             data-i18n="listings.recent">
+          Recent Listings (local only)
+        </div>
+        <ul id="listingsArea"
+            style="max-height:260px;overflow:auto;padding-right:8px"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ============================================================
+   Market Links — Fixed & Robust Client-side Listings Script
+   ============================================================ */
+
+(function () {
+  // Config
+  const LISTINGS_KEY = 'krishi_listings_v2';
+  const MAX_LISTINGS = 50;
+
+  // i18n safe helpers (fall back if not present)
+  const currentLang = (window.currentLang || 'en');
+  const i18nSafe = (key, fallback) => {
+    try {
+      return (window.i18n && window.i18n[currentLang] && window.i18n[currentLang][key]) || fallback || '';
+    } catch (e) {
+      return fallback || '';
+    }
+  };
+
+  // Elements (will be looked up after DOM ready)
+  let listingsArea, postListingBtn, clearListingBtn, listingMsg;
+  let listingNameInput, listingPhoneInput, listingTypeSelect, listingTitleInput, listingDescInput;
+  let openFarmerPortalBtn, openFarmerPortalTabBtn;
+
+  // In-memory
+  let localListings = [];
+
+  // Utility: escape text to avoid HTML injection
+  function escapeHtml(str) {
+    if (!str && str !== 0) return '';
+    return String(str)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  // Persist/load
+  function persistListings() {
+    try {
+      localStorage.setItem(LISTINGS_KEY, JSON.stringify(localListings));
+    } catch (e) {
+      console.warn('persistListings error', e);
+    }
+  }
+
+  function loadListings() {
+    try {
+      const raw = localStorage.getItem(LISTINGS_KEY);
+      if (!raw) { localListings = []; return; }
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) localListings = arr;
+      else localListings = [];
+    } catch (e) {
+      console.warn('loadListings error', e);
+      localListings = [];
+    }
+  }
+
+  // Small helper: show temporary message
+  function showListingMessage(msgKeyOrText, fallback) {
+    const text = i18nSafe(msgKeyOrText, fallback || msgKeyOrText);
+    if (!listingMsg) return;
+    listingMsg.textContent = text;
+    setTimeout(() => { if (listingMsg) listingMsg.textContent = ''; }, 3500);
+  }
+
+  // Convert type -> readable label
+  function getTypeLabel(type) {
+    const map = {
+      sell: 'listings.sell',
+      buy: 'listings.buy',
+      rent: 'listings.rent',
+      offer_rent: 'listings.offer_rent'
+    };
+    const key = map[type] || '';
+    return i18nSafe(key, (type || '').replace('_', ' '));
+  }
+
+  // Render current listings into DOM
+  function renderListings() {
+    if (!listingsArea) return;
+    listingsArea.innerHTML = '';
+
+    if (!localListings.length) {
+      const li = document.createElement('li');
+      li.className = 'item';
+      li.textContent = i18nSafe('listings.no', 'No listings yet.');
+      listingsArea.appendChild(li);
+      return;
+    }
+
+    // show newest first
+    for (let revIdx = localListings.length - 1; revIdx >= 0; revIdx--) {
+      const l = localListings[revIdx];
+
+      const li = document.createElement('li');
+      li.className = 'item';
+      li.style.display = 'flex';
+      li.style.flexDirection = 'column';
+      li.style.gap = '6px';
+      li.style.padding = '8px 6px';
+      li.style.borderBottom = '1px solid #eee';
+
+      const typeLabel = getTypeLabel(l.type);
+
+      li.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div style="font-weight:700">
+            ${escapeHtml(l.title)}
+            <small style="font-weight:600;color:#666"> (${escapeHtml(typeLabel)})</small>
+          </div>
+          <div style="font-size:11px;color:#666;white-space:nowrap">${escapeHtml(l.postedAt||'')}</div>
+        </div>
+
+        <div style="font-size:13px;color:#444">
+          <strong>${escapeHtml(l.name)}</strong>
+          <span style="color:#777"> • ${escapeHtml(l.phone)}</span>
+        </div>
+
+        <div style="margin-top:4px;color:#333;font-size:13px">${escapeHtml(l.desc)}</div>
+
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="refresh-btn callBtn" data-phone="${escapeHtml(l.phone)}">
+            ${i18nSafe('listings.call','Call')}
+          </button>
+          <button class="refresh-btn removeBtn" data-idx="${revIdx}">
+            ${i18nSafe('listings.remove','Remove')}
+          </button>
+        </div>
+      `;
+
+      listingsArea.appendChild(li);
+    }
+
+    // Attach events via delegation below (or short listeners)
+  }
+
+  // Remove listing by reversed index shown on UI
+  function removeListingByRevIndex(revIdx) {
+    // revIdx corresponds to (localListings.length - 1 - realIndex)
+    const realIndex = revIdx >= 0 ? revIdx : null;
+    // reverse mapping: if revIdx is index from end, compute real index
+    // We stored revIdx as (position from 0 .. len-1) counting from newest=0 => realIndex = len-1 - revIdx
+    const idx = localListings.length - 1 - realIndex;
+    if (idx < 0 || idx >= localListings.length) return;
+    const confirmText = i18nSafe('listings.removeConfirm','Remove this listing?');
+    if (!window.confirm(confirmText)) return;
+    localListings.splice(idx, 1);
+    persistListings();
+    renderListings();
+    showListingMessage('listings.removed','Listing removed.');
+  }
+
+  // Sanitize and reset form
+  function resetForm(keepIdentity = true) {
+    if (!keepIdentity) {
+      listingNameInput.value = '';
+      listingPhoneInput.value = '';
+    }
+    listingTitleInput.value = '';
+    listingDescInput.value = '';
+  }
+
+  // Attach DOM listeners (after DOM ready)
+  function attachListeners() {
+    // Post
+    postListingBtn.addEventListener('click', () => {
+      const name  = listingNameInput.value.trim();
+      const phone = listingPhoneInput.value.trim();
+      const type  = listingTypeSelect.value;
+      const title = listingTitleInput.value.trim();
+      const desc  = listingDescInput.value.trim();
+
+      if (!name || !phone || !title || !desc) {
+        showListingMessage('listings.fill','Please fill name, phone, title and description.');
+        return;
+      }
+
+      if (!/^\d{10}$/.test(phone)) {
+        showListingMessage('listings.phoneInvalid','Enter valid 10-digit phone.');
+        return;
+      }
+
+      if (title.length > 80) {
+        showListingMessage('listings.titleLong','Title is too long (max 80 characters).');
+        return;
+      }
+
+      if (desc.length > 400) {
+        showListingMessage('listings.descLong','Description is too long (max 400 characters).');
+        return;
+      }
+
+      const postedAt = new Date().toLocaleString('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      const item = { name, phone, type, title, desc, postedAt };
+
+      localListings.push(item);
+      // keep tail of array to MAX_LISTINGS
+      if (localListings.length > MAX_LISTINGS) {
+        localListings = localListings.slice(-MAX_LISTINGS);
+      }
+
+      persistListings();
+      resetForm(true);
+      renderListings();
+      showListingMessage('listings.posted','Listing posted locally.');
+    });
+
+    // Clear
+    clearListingBtn.addEventListener('click', () => resetForm(false));
+
+    // Delegated click handler for call/remove within listingsArea
+    listingsArea.addEventListener('click', (ev) => {
+      const target = ev.target;
+      if (target.matches('.callBtn')) {
+        const phone = target.getAttribute('data-phone');
+        if (phone) window.open('tel:' + phone);
+      } else if (target.matches('.removeBtn')) {
+        const revIdxRaw = target.getAttribute('data-idx');
+        const revIdx = parseInt(revIdxRaw, 10);
+        if (!Number.isNaN(revIdx)) removeListingByRevIndex(revIdx);
+      }
+    });
+
+    // Portal popup
+    if (openFarmerPortalBtn) {
+      openFarmerPortalBtn.addEventListener('click', () => {
+        const url = 'https://farmer.gov.in';
+        const popup = window.open(url, 'farmerPortalPopup', 'width=900,height=600,toolbar=no,menubar=no,scrollbars=yes,resizable=yes');
+        if (!popup) {
+          alert(i18nSafe('listings.popupBlocked','Popup blocked! Please allow popups for this site.'));
+        }
+      });
+    }
+    if (openFarmerPortalTabBtn) {
+      openFarmerPortalTabBtn.addEventListener('click', () => {
+        const url = 'https://farmer.gov.in';
+        window.open(url, '_blank');
+      });
+    }
+  }
+
+  // Initialize after DOM loaded
+  document.addEventListener('DOMContentLoaded', () => {
+    // Grab elements; if missing, bail gracefully
+    listingsArea = document.getElementById('listingsArea');
+    postListingBtn = document.getElementById('postListingBtn');
+    clearListingBtn = document.getElementById('clearListingBtn');
+    listingMsg = document.getElementById('listingMsg');
+    listingNameInput = document.getElementById('listingName');
+    listingPhoneInput = document.getElementById('listingPhone');
+    listingTypeSelect = document.getElementById('listingType');
+    listingTitleInput = document.getElementById('listingTitle');
+    listingDescInput = document.getElementById('listingDesc');
+    openFarmerPortalBtn = document.getElementById('openFarmerPortalBtn');
+    openFarmerPortalTabBtn = document.getElementById('openFarmerPortalTabBtn');
+
+    // If essential elements are missing, stop and notify console
+    if (!listingsArea || !postListingBtn || !clearListingBtn || !listingNameInput ||
+        !listingPhoneInput || !listingTypeSelect || !listingTitleInput || !listingDescInput) {
+      console.warn('Market Links: some elements were not found; script partially disabled.');
+      return;
+    }
+
+    // Load and render
+    loadListings();
+    renderListings();
+
+    // Attach events
+    attachListeners();
+  });
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ <!-- ==========================
+ 🎬 Farmer Education Hub — Extra Section (No Conflicts)
+========================== -->
+<section id="educ">
+  <div class="card-extra">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="section-title-extra">🎥 Advanced Farmer Education Hub</div>
+      <button class="refresh-btn-extra" id="refreshVideosBtnExtra" style="margin-left:auto;">🔄 Refresh Videos</button>
+    </div>
+    <p class="muted-extra">
+      Watch advanced agricultural training videos across India. Click <b>Play ▶</b> to view in a popup or open directly on YouTube.
+    </p>
+
+    <div id="videoGridExtra"></div>
+    <button id="toggleMoreBtnExtra">➕ More Videos</button>
+  </div>
+</section>
+
+<!-- Popup Overlay -->
+<div id="videoOverlayExtra">
+  <div id="videoPopupExtra">
+    <button id="closeVideoBtnExtra">✖</button>
+    <div id="videoInnerExtra"></div>
+  </div>
+</div>
+
+<!--=======================================================
+🌿 KrishiConnect — Extra Farmer Hub / Video Section Styles
+======================================================= --> 
+<style>
+/* =======================================================
+🌿 KrishiConnect — Extra Farmer Hub / Video Section Styles
+======================================================= */
+
+#educ-extra {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 30px 20px;
+  font-family: "Poppins", sans-serif;
+}
+
+/* 🌿 Main Card */
+.card-extra {
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  padding: 28px;
+  transition: 0.3s ease;
+}
+
+.card-extra:hover {
+  box-shadow: 0 6px 22px rgba(46, 125, 50, 0.25);
+  transform: translateY(-2px);
+}
+
+/* 📘 Section Title */
+.section-title-extra {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #2e7d32;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title-extra::before {
+  content: "🌾";
+  font-size: 1.4rem;
+}
+
+/* 💬 Description */
+.muted-extra {
+  color: #555;
+  font-size: 0.95rem;
+  margin-top: 6px;
+}
+
+/* 🔄 Refresh Button */
+.refresh-btn-extra {
+  background: linear-gradient(90deg, #2e7d32, #43a047);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s ease;
+  box-shadow: 0 3px 6px rgba(67, 160, 71, 0.25);
+}
+
+.refresh-btn-extra:hover {
+  background: linear-gradient(90deg, #43a047, #66bb6a);
+  transform: scale(1.05);
+}
+
+/* 🎥 Video Grid Layout */
+#videoGridExtra {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  margin-top: 25px;
+}
+
+/* 🧩 Video Card */
+.video-card-extra {
+  background: #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.video-card-extra:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(46, 125, 50, 0.25);
+}
+
+/* 🎞️ Thumbnail */
+.video-thumb-extra img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  display: block;
+  border-bottom: 3px solid #e8f5e9;
+}
+
+/* 📝 Metadata */
+.video-meta-extra {
+  padding: 12px 14px;
+  text-align: center;
+}
+
+.video-meta-extra h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2e7d32;
+  margin: 6px 0;
+}
+
+.video-meta-extra p {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+/* (🚫 Removed: Play Hover Overlay) */
+
+/* 📺 Popup Overlay */
+#videoOverlayExtra {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 📦 Popup Container */
+#videoPopupExtra {
+  position: relative;
+  width: 90%;
+  max-width: 850px;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+}
+
+#videoInnerExtra {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+/* ❌ Close Button */
+#closeVideoBtnExtra {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: #fff;
+  color: #2e7d32;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+#closeVideoBtnExtra:hover {
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+
+/* ➕ Toggle Button */
+#toggleMoreBtnExtra {
+  display: block;
+  margin: 25px auto 5px;
+  background: #2e7d32;
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  padding: 10px 28px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.2s ease;
+  box-shadow: 0 3px 6px rgba(46, 125, 50, 0.25);
+}
+
+#toggleMoreBtnExtra:hover {
+  background: #388e3c;
+  transform: scale(1.05);
+}
+
+/* 📱 Responsive Adjustments */
+@media (max-width: 700px) {
+  .video-meta-extra h3 {
+    font-size: 0.95rem;
+  }
+  #videoPopupExtra {
+    width: 95%;
+  }
+  .refresh-btn-extra {
+    padding: 8px 14px;
+  }
+}
+
+</style>
+
+<script>
+// ✅ 18 Public, Embeddable YouTube Videos
+const allVideosExtra = [
+  // Main 8
+  { id: 'e35SQccvJg0', title: 'Modern Irrigation Methods 💧', lang: 'English' },
+  { id: 'Ulf8E1XnhgI', title: 'Smart Irrigation Systems 🌾', lang: 'English' },
+  { id: 'Z9HAy9EYKKs', title: 'Types of Irrigation Systems 🚜', lang: 'English' },
+  { id: 'gOyOmg6xHCg', title: 'शुरू करे आर्गेनिक फार्मिंग 🌱', lang: 'Hindi' },
+  { id: 'nC5kPzCuwSU', title: 'जैविक खेती के फायदे 🍃', lang: 'Hindi' },
+  { id: 'lfhBFrR9ENI', title: 'Vegetable Nursery Farming 🥬', lang: 'English' },
+  { id: 'BlKloSatGsw', title: 'சிறிய பண்ணை பெரிய லாபம் 🐄', lang: 'Tamil' },
+  { id: 'Ijy0kRPPD1g', title: 'ಕೃಷಿಯಲ್ಲಿ ಚಮತ್ಕಾರ ಮಾಡುವ ಟೆಕ್ನಿಕ್ 🌱', lang: 'Kannada' },
+
+  // Extra 10
+  { id: 'zgdIQyM__w4', title: 'Agriculture - Types of farming in India 🇮🇳', lang: 'English' },
+  { id: 'JeU_EYFH1Jk', title: 'Artificial Intelligence in Farming 🤖', lang: 'English' },
+  { id: 'Xh6c7137MEQ', title: 'ರೈತರಿಗೆ ಅತ್ಯುತ್ತಮ 5 ಸರ್ಕಾರಿ ಕೃಷಿ ಯೋಜನೆಗಳು 🌾', lang: 'Kannada' },
+  { id: 'HzdFzA2IxP8', title: 'ಕಡಿಮೆ ಹೂಡಿಕೆ ಹೆಚ್ಚು ಆದಾಯ – ಅಲೋವೆರಾ ಬೆಳೆಗಾರಿಕೆ 💰', lang: 'Kannada' },
+  { id: 'ecdMgYmrHS0', title: 'Tomato Crop Diseases – India’s 3 Most Common Problems 🍅', lang: 'English' },
+  { id: 'OoShJ76U8II', title: 'Thrips Attack & Control in Crops | उल्टे पत्ते सीधे करो 🌿', lang: 'Hindi' },
+  { id: 'Oce7RdLRGBo', title: 'Organic Vegetable Farming Techniques 🌱', lang: 'English' },
+  { id: 'YbAcJ1SH0QY', title: 'Smart Irrigation & Fertilizer Management 💧', lang: 'English' },
+  { id: '76_dZWWQohM', title: 'Dairy Farming Full Training 🐄', lang: 'Hindi' },
+  { id: 'c5pekMjAapo', title: 'Modern Poultry Farming 🐔', lang: 'English' }
+];
+
+let showingMoreExtra = false;
+
+function loadVideosExtra() {
+  const grid = document.getElementById('videoGridExtra');
+  grid.innerHTML = '';
+  const visible = showingMoreExtra ? allVideosExtra : allVideosExtra.slice(0, 8);
+  visible.forEach(v => {
+    const thumb = `https://img.youtube.com/vi/${v.id}/hqdefault.jpg`;
+    grid.innerHTML += `
+      <div class="video-card-extra">
+        <div class="video-thumb-extra"><img src="${thumb}" alt="${v.title}"></div>
+        <div class="video-meta-extra">
+          <h3>${v.title}</h3>
+          <p>Language: ${v.lang}</p>
+          <button class="refresh-btn-extra playVideoBtnExtra" data-id="${v.id}">▶ Play</button>
+          <br><br>
+          <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" style="color:#2e7d32;font-weight:600;text-decoration:none;">📺 Open on YouTube</a>
+        </div>
+      </div>`;
+  });
+
+  document.querySelectorAll('.playVideoBtnExtra').forEach(btn => {
+    btn.addEventListener('click', () => openVideoPopupExtra(btn.dataset.id));
+  });
+}
+
+function openVideoPopupExtra(youtubeId) {
+  const overlay = document.getElementById('videoOverlayExtra');
+  const inner = document.getElementById('videoInnerExtra');
+  overlay.style.display = 'flex';
+  inner.innerHTML = `
+    <iframe width="100%" height="100%"
+      src="https://www.youtube.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1"
+      frameborder="0"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+      allowfullscreen>
+    </iframe>`;
+}
+
+document.getElementById('closeVideoBtnExtra').addEventListener('click', () => {
+  document.getElementById('videoInnerExtra').innerHTML = '';
+  document.getElementById('videoOverlayExtra').style.display = 'none';
+});
+
+document.getElementById('toggleMoreBtnExtra').addEventListener('click', () => {
+  showingMoreExtra = !showingMoreExtra;
+  document.getElementById('toggleMoreBtnExtra').textContent = showingMoreExtra ? '➖ Less Videos' : '➕ More Videos';
+  loadVideosExtra();
+
+  // 🟢 Scroll to top when "Less Videos" is clicked
+  if (!showingMoreExtra) {
+    document.getElementById('educ-extra').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+});
+
+document.getElementById('refreshVideosBtnExtra').addEventListener('click', loadVideosExtra);
+document.addEventListener('DOMContentLoaded', loadVideosExtra);
+</script>
+
+                
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ==============================
+🌱 Fertilizer & Soil Advisor Section (KrishiConnect)
+============================== -->
+<section id="fertilizer" class="block fade-up">
+  <div class="card">
+    <div class="section-title">🌾 Smart Fertilizer & Soil Advisor</div>
+    <p class="muted">
+      Get precise fertilizer and soil improvement tips based on your crop, land size, soil type, and pH level.
+    </p>
+
+    <!-- Input Fields -->
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+      <input id="farmSizeAdvisor" type="number" min="0.1" step="0.1" placeholder="Area (acres)">
+      <select id="cropTypeAdvisor">
+        <option value="rice">Rice</option>
+        <option value="wheat">Wheat</option>
+        <option value="maize">Maize</option>
+        <option value="cotton">Cotton</option>
+        <option value="tomato">Tomato</option>
+        <option value="sugarcane">Sugarcane</option>
+        <option value="banana">Banana</option>
+        <option value="groundnut">Groundnut</option>
+      </select>
+      <select id="soilTypeAdvisor">
+        <option value="loamy">Loamy</option>
+        <option value="sandy">Sandy</option>
+        <option value="clayey">Clayey</option>
+        <option value="red">Red</option>
+        <option value="black">Black</option>
+      </select>
+      <input id="soilPhAdvisor" type="number" min="4" max="9" step="0.1" placeholder="Soil pH">
+      <button class="refresh-btn" id="calcFertBtnAdvisor">Calculate</button>
+    </div>
+
+    <!-- Output Section -->
+    <div id="fertSoilOutAdvisor" style="margin-top:15px;font-weight:600;color:#1b5e20;line-height:1.6;"></div>
+    <button id="downloadBtnAdvisor" style="display:none;margin-top:15px;background:#1b5e20;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-weight:600;cursor:pointer;">⬇️ Download Report (PDF)</button>
+  </div>
+</section>
+
+<!-- jsPDF for PDF download -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+// 🌾 Smart Fertilizer & Soil Advisor Script
+const { jsPDF } = window.jspdf;
+
+document.getElementById("calcFertBtnAdvisor").addEventListener("click", function () {
+  const area = parseFloat(document.getElementById("farmSizeAdvisor").value);
+  const crop = document.getElementById("cropTypeAdvisor").value;
+  const soil = document.getElementById("soilTypeAdvisor").value;
+  const ph = parseFloat(document.getElementById("soilPhAdvisor").value);
+  const out = document.getElementById("fertSoilOutAdvisor");
+  const pdfBtn = document.getElementById("downloadBtnAdvisor");
+
+  if (!area || area <= 0) {
+    out.innerHTML = "⚠️ Please enter a valid farm area in acres.";
+    pdfBtn.style.display = "none";
+    return;
+  }
+
+  // Base NPK values (kg/acre)
+  const fertBase = {
+    rice: { N: 40, P: 25, K: 10 },
+    wheat: { N: 35, P: 20, K: 5 },
+    maize: { N: 40, P: 25, K: 15 },
+    cotton: { N: 50, P: 25, K: 15 },
+    tomato: { N: 40, P: 20, K: 20 },
+    sugarcane: { N: 60, P: 30, K: 25 },
+    banana: { N: 55, P: 35, K: 50 },
+    groundnut: { N: 20, P: 40, K: 20 }
+  };
+
+  // Soil adjustment factors
+  const soilAdj = {
+    loamy: { N: 1, P: 1, K: 1 },
+    sandy: { N: 1.1, P: 1.05, K: 1.1 },
+    clayey: { N: 0.9, P: 1, K: 0.9 },
+    red: { N: 1, P: 1.1, K: 1 },
+    black: { N: 0.95, P: 1, K: 1 }
+  };
+
+  let { N, P, K } = fertBase[crop];
+  const adj = soilAdj[soil];
+  N *= adj.N; P *= adj.P; K *= adj.K;
+
+  // pH-based logic
+  let phAdvice = "";
+  let microAdvice = "";
+
+  if (!isNaN(ph)) {
+    if (ph < 5.5) {
+      phAdvice = "🧪 Highly acidic soil — Apply 200 kg lime per acre.";
+      N *= 0.9; P *= 1.1;
+      microAdvice += "🟢 Add 10 kg Zinc Sulphate (ZnSO₄) per acre.";
+    } else if (ph >= 5.5 && ph < 6.5) {
+      phAdvice = "⚗️ Slightly acidic — Add 100 kg lime or compost per acre.";
+      P *= 1.05;
+      microAdvice += "🟢 Apply 5–10 kg Zinc Sulphate per acre.";
+    } else if (ph >= 6.5 && ph <= 7.5) {
+      phAdvice = "✅ Ideal pH range — No pH correction needed.";
+    } else if (ph > 7.5 && ph <= 8.5) {
+      phAdvice = "🧪 Slightly alkaline — Apply 100 kg gypsum and increase organic matter.";
+      N *= 0.9; K *= 0.9;
+      microAdvice += "🟠 Add 10 kg Ferrous Sulphate and 10 kg Zinc Sulphate per acre.";
+    } else if (ph > 8.5) {
+      phAdvice = "⚠️ Strongly alkaline — Apply 200 kg gypsum + compost.";
+      N *= 0.85; K *= 0.85;
+      microAdvice += "🔴 Add 10 kg ZnSO₄, 15 kg FeSO₄, and organic manure.";
+    }
+  } else {
+    phAdvice = "ℹ️ Enter soil pH for more accurate results.";
+  }
+
+  // Micronutrient logic (based on soil)
+  if (soil === "red" || soil === "sandy") microAdvice += "🟢 Add 5 kg Boron (Borax) per acre.";
+  if (soil === "black") microAdvice += "🟡 Apply 15 kg Magnesium Sulphate once per year.";
+
+  const totalN = (N * area).toFixed(1);
+  const totalP = (P * area).toFixed(1);
+  const totalK = (K * area).toFixed(1);
+
+  const organic = "💚 Add 2 tons compost or FYM per acre to improve soil fertility.";
+
+  // Output display
+  out.innerHTML = `
+    <b>🧾 Fertilizer & Soil Advisory Report</b><br><br>
+    🌾 Crop: <b>${crop}</b><br>
+    🌍 Soil: <b>${soil}</b><br>
+    ⚗️ pH: <b>${isNaN(ph) ? "Not entered" : ph}</b><br><br>
+    ${phAdvice}<br><br>
+    ✅ Per Acre: <b>${N.toFixed(1)} kg Urea, ${P.toFixed(1)} kg DAP, ${K.toFixed(1)} kg MOP</b><br>
+    📏 For ${area} acres: <b>${totalN} kg Urea, ${totalP} kg DAP, ${totalK} kg MOP</b><br><br>
+    🌿 <b>Micronutrients:</b> ${microAdvice || "✅ Balanced micronutrients."}<br><br>
+    ${organic}<br>
+    📅 Retest soil every 2 years for precision.
+  `;
+
+  pdfBtn.style.display = "inline-block";
+
+  // PDF download
+  pdfBtn.onclick = () => {
+    const doc = new jsPDF();
+    doc.setFontSize(13);
+    doc.text("🌾 KrishiConnect — Fertilizer & Soil Advisory Report", 10, 15);
+    doc.setFontSize(11);
+    doc.text(`Crop: ${crop}`, 10, 30);
+    doc.text(`Soil Type: ${soil}`, 10, 38);
+    doc.text(`Soil pH: ${isNaN(ph) ? "Not entered" : ph}`, 10, 46);
+    doc.text(phAdvice.replace(/<br>/g, "\n"), 10, 58);
+    doc.text(`Per Acre: ${N.toFixed(1)} kg Urea, ${P.toFixed(1)} kg DAP, ${K.toFixed(1)} kg MOP`, 10, 78);
+    doc.text(`Total (${area} acres): ${totalN} kg Urea, ${totalP} kg DAP, ${totalK} kg MOP`, 10, 86);
+    doc.text(`Micronutrients: ${microAdvice.replace(/<br>/g, "\n") || "Balanced"}`, 10, 100);
+    doc.text(organic, 10, 120);
+    doc.text("📅 Retest soil every 2 years for accurate recommendations.", 10, 130);
+    doc.save(`Fertilizer_Report_${crop}.pdf`);
+  };
+});
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ============================================================
+🌾 KrishiConnect — Updated Advisory Tips Section (2025)
+============================================================ -->
+<section id="advisory" class="block fade-up">
+  <div class="card">
+    <div style="display:flex;align-items:center;">
+      <div class="section-title">🌾 Advisory Tips</div>
+      <button class="refresh-btn" id="refreshAdvisoryBtn" style="margin-left:auto;">🔄 Refresh Tips</button>
+    </div>
+
+    <p class="muted">
+      Get practical farm tips and verified government resources to improve your productivity 🌱
+    </p>
+
+    <ul id="advisoryList" class="advisory-list">
+      <li class="item"><a href="https://pmkisan.gov.in/" target="_blank">💰 Check PM-KISAN beneficiary status regularly</a></li>
+      <li class="item"><a href="https://pmfby.gov.in/" target="_blank">🌧️ Enroll in PMFBY for crop insurance coverage</a></li>
+      <li class="item"><a href="https://agrimachinery.nic.in/" target="_blank">🚜 Rent or buy farm machines easily through AgriMachinery Portal</a></li>
+      <li class="item"><a href="https://naturalfarming.dac.gov.in/" target="_blank">🌿 Learn about Natural & Organic Farming techniques</a></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+/* ============================================================
+🌿 KrishiConnect — Advisory Tips Styling
+============================================================ */
+
+/* Card styling */
+#advisory .card {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  padding: 22px;
+  transition: 0.3s ease;
+}
+#advisory .card:hover {
+  box-shadow: 0 6px 20px rgba(46, 125, 50, 0.2);
+}
+
+/* Title and subtitle */
+.section-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #2e7d32;
+}
+.muted {
+  color: #555;
+  font-size: 0.9rem;
+  margin-top: 6px;
+}
+
+/* Advisory list */
+.advisory-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.advisory-list .item {
+  background: #f1f8e9;
+  border: 1px solid #c8e6c9;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  transition: 0.3s ease;
+}
+.advisory-list .item:hover {
+  background: #e8f5e9;
+  transform: translateY(-2px);
+}
+
+/* Links inside tips */
+.advisory-list a {
+  color: #2e7d32;
+  text-decoration: none;
+  font-weight: 600;
+}
+.advisory-list a:hover {
+  text-decoration: underline;
+}
+
+/* Refresh button */
+.refresh-btn {
+  background: linear-gradient(90deg, #2e7d32, #43a047);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+.refresh-btn:hover {
+  background: linear-gradient(90deg, #43a047, #66bb6a);
+  transform: translateY(-2px);
+}
+
+/* Responsive design */
+@media (max-width: 600px) {
+  #advisory .card {
+    padding: 16px;
+  }
+  .section-title {
+    font-size: 1.2rem;
+  }
+}
+</style>
+
+<script>
+/* ============================================================
+🌿 KrishiConnect — Advisory Tips Logic (Updated & Verified Links)
+============================================================ */
+
+const advisoryTips = [
+  { text: "💰 Check PM-KISAN beneficiary status regularly", link: "https://pmkisan.gov.in/" },
+  { text: "🌧️ Enroll in PMFBY (Crop Insurance) for risk protection", link: "https://pmfby.gov.in/" },
+  { text: "🚜 Rent or buy farm machines via AgriMachinery Portal", link: "https://agrimachinery.nic.in/" },
+  { text: "🌿 Learn about Natural & Organic Farming techniques", link: "https://naturalfarming.dac.gov.in/" },
+  { text: "📊 Check mandi prices on e-NAM (National Agri Market)", link: "https://enam.gov.in/web/" },
+  { text: "💡 Adopt drip irrigation for better water use efficiency", link: "https://agrimachinery.nic.in/" },
+  { text: "🔥 Avoid stubble burning — explore composting alternatives", link: "https://naturalfarming.dac.gov.in/" },
+  { text: "🌾 Follow IMD advisories for weather-based farming", link: "https://mausam.imd.gov.in/" }
+];
+
+function loadAdvisoryTips() {
+  const list = document.getElementById("advisoryList");
+  list.innerHTML = "";
+
+  // Pick 4 random unique tips
+  const shuffled = advisoryTips.sort(() => 0.5 - Math.random()).slice(0, 4);
+
+  shuffled.forEach(tip => {
+    const li = document.createElement("li");
+    li.className = "item";
+    li.innerHTML = `<a href="${tip.link}" target="_blank">${tip.text}</a>`;
+    list.appendChild(li);
+  });
+}
+
+// Manual refresh
+document.getElementById("refreshAdvisoryBtn").addEventListener("click", loadAdvisoryTips);
+
+// Auto-refresh every 20 seconds
+setInterval(loadAdvisoryTips, 20000);
+
+// Initial load
+document.addEventListener("DOMContentLoaded", loadAdvisoryTips);
+</script>
+
+
+
+
+
+
+
+
+
+
+
+<!-- -----------------------
+🌿 Crop Disease Prediction Section
+----------------------- -->
+<section id="crop" class="block fade-up">
+  <div class="card">
+    <div class="section-title">🌾 Crop Disease Prediction</div>
+    <p class="muted">Upload a clear photo of your crop leaf to detect diseases using AI</p>
+
+    <div style="margin-top:12px;text-align:center;">
+      <input type="file" id="fileInput" accept="image/*" style="margin-bottom:10px;">
+      <br>
+      <button class="refresh-btn" id="predictBtn" onclick="uploadImage()">🔍 Predict Disease</button>
+    </div>
+
+    <div id="result" style="margin-top:20px;text-align:center;"></div>
+  </div>
+</section>
+
+<style>
+/* ============================================================
+🌾 KrishiConnect — Unified Styling for Crop Prediction Section
+============================================================ */
+
+/* Card matches other sections */
+#crop-predict .card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  padding: 24px;
+}
+
+/* Title and subtitle styling (like other sections) */
+.section-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #2e7d32;
+}
+.muted {
+  color: #666;
+  font-size: 0.9rem;
+  margin-top: 4px;
+}
+
+/* Upload input and button */
+#fileInput {
+  border: 1px solid #c8e6c9;
+  border-radius: 8px;
+  padding: 8px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+#fileInput:hover {
+  background: #f1f8f1;
+}
+
+/* Matches your .refresh-btn style */
+.refresh-btn {
+  background: linear-gradient(90deg, #2e7d32, #43a047);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+.refresh-btn:hover {
+  background: linear-gradient(90deg, #43a047, #66bb6a);
+}
+
+/* Result section */
+#result {
+  color: #2e7d32;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Uploaded image preview */
+#result img {
+  display: block;
+  margin: 20px auto;
+  border-radius: 12px;
+  width: 260px;
+  border: 3px solid #43a047;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Headings inside result */
+#result h3 {
+  margin: 8px 0;
+  color: #2e7d32;
+}
+
+/* Error message */
+#result p[style*="color:red"] {
+  font-weight: 600;
+  font-size: 1rem;
+  text-align: center;
+}
+
+/* Loader (simple green spinner) */
+.loader {
+  border: 4px solid #c8e6c9;
+  border-top: 4px solid #43a047;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  animation: spin 1s linear infinite;
+  margin: 15px auto;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+</style>
+
+<script>
+async function uploadImage() {
+  const fileInput = document.getElementById('fileInput');
+  const resultDiv = document.getElementById('result');
+
+  if (!fileInput.files[0]) {
+    alert("Please select an image first!");
+    return;
+  }
+
+  // 🌾 Create a preview of the selected image
+  const previewURL = URL.createObjectURL(fileInput.files[0]);
+  resultDiv.innerHTML = `
+    <img src="${previewURL}" alt="Uploaded Crop Image" style="
+      display:block;
+      margin:20px auto;
+      border-radius:12px;
+      width:260px;
+      border:3px solid #43a047;
+      box-shadow:0 8px 18px rgba(67,160,71,0.2);
+    ">
+    <p>⏳ Analyzing image...</p>
+  `;
+
+  // 🌾 Send the image to backend
+  const formData = new FormData();
+  formData.append("file", fileInput.files[0]);
+
+  const response = await fetch("/predict", {
+    method: "POST",
+    body: formData
+  });
+
+  const data = await response.json();
+
+  // 🌾 Display prediction results
+  if (data.error) {
+    resultDiv.innerHTML = `
+      <img src="${previewURL}" alt="Uploaded Image" style="
+        display:block;
+        margin:20px auto;
+        border-radius:12px;
+        width:260px;
+        border:3px solid #e53935;
+        box-shadow:0 8px 18px rgba(229,57,53,0.2);
+      ">
+      <p style="color:red;">❌ ${data.error}</p>
+    `;
+  } else {
+    resultDiv.innerHTML = `
+      <img src="${data.image_url || previewURL}" alt="Uploaded Crop Image" style="
+        display:block;
+        margin:20px auto;
+        border-radius:12px;
+        width:260px;
+        border:3px solid #43a047;
+        box-shadow:0 8px 18px rgba(67,160,71,0.2);
+      ">
+      <h3>🌾 <b>Crop:</b> ${data.crop}</h3>
+      <h3>🦠 <b>Disease:</b> ${data.disease}</h3>
+      <h3>💯 <b>Confidence:</b> ${data.confidence}%</h3>
+      <h3>${data.status}</h3>
+      
+      <h3> For More Information Visit Krishi Chatbot</h3>
+
+    `;
+  }
+  
+}
+
+</script>
+
+
+
+<!-- -----------------------
+     Chatbot Section (New)
+     ----------------------- -->
+<!-- <section id="chatbot" class="block fade-up">
+  <div class="card">
+    <div class="section-title">🤖 Krishi Assistant Chatbot</div>
+    <p class="muted">Ask questions in English, हिंदी, or ಕನ್ನಡ — the bot will reply in your language.</p>
+
+    <div style="margin-top:10px">
+      <textarea id="chatInput" placeholder="Ask about farming, crops, or diseases..." rows="3" style="width:100%;border-radius:8px;padding:10px;border:1px solid #ccc;"></textarea>
+      <button class="refresh-btn" id="sendChatBtn">Send</button>
+    </div>
+
+    <div id="chatResponse" style="margin-top:15px;background:#f8fafc;padding:12px;border-radius:10px;min-height:50px;white-space:pre-line;"></div>
+  </div>
+</section>
+
+<script>
+document.getElementById("sendChatBtn").addEventListener("click", async () => {
+  const msg = document.getElementById("chatInput").value.trim();
+  const out = document.getElementById("chatResponse");
+  if (!msg) {
+    alert("Please type your question!");
+    return;
+  }
+  out.innerHTML = "⏳ Thinking...";
+  try {
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: msg })
+    });
+    const data = await res.json();
+    if (data.error) {
+      out.innerHTML = `⚠️ ${data.error}`;
+    } else {
+      out.innerHTML = `<strong>💬 Reply:</strong> ${data.reply}`;
+    }
+  } catch (err) {
+    out.innerHTML = "⚠️ Chatbot service unavailable.";
+  }
+});
+</script> -->
+
+
+
+<!-- 🌾 Floating Krishi Chatbot (Multilingual with Typing Effect) -->
+<div id="chatbot-bubble" style="
+  position: fixed; bottom: 25px; right: 25px; 
+  background: linear-gradient(135deg, #3b8d4b, #2f6f2f);
+  color: #fff; width: 65px; height: 65px;
+  border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-size: 30px; cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.25); z-index: 2000;
+  transition: all 0.3s ease;
+">💬</div>
+
+<div id="chatbot-popup" style="
+  position: fixed; bottom: 100px; right: 25px;
+  width: 360px; height: 520px;
+  background: #ffffff; border-radius: 18px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+  display: none; flex-direction: column;
+  overflow: hidden; z-index: 2100;
+  transform: translateY(20px); opacity: 0;
+  transition: all 0.3s ease-in-out;
+">
+
+  <!-- Header -->
+  <div style="
+    background: linear-gradient(90deg,#43a047,#2e7d32);
+    padding: 12px 16px; color: white;
+    display: flex; align-items: center;
+  ">
+    <div style="font-weight:600; font-size:16px;">
+      🌾 Krishi Chatbot
+      <div style="font-size:12px; font-weight:400; color:#c8e6c9;">
+        Talk in English, हिंदी, ಕನ್ನಡ
+      </div>
+    </div>
+    <button id="chatbot-close" style="
+      margin-left:auto; background:transparent; 
+      color:white; border:none; font-size:18px; 
+      cursor:pointer; font-weight:bold;">✕</button>
+  </div>
+
+  <!-- Chat Messages -->
+  <div id="chatMessages" style="
+    flex:1; padding:14px; overflow-y:auto;
+    background:#f9fff9; font-size:15px; line-height:1.6;
+  ">
+    <div style="
+      background:#e8f5e9; padding:10px 12px; border-radius:12px;
+      display:inline-block; margin:6px 0; color:#1b3815;">
+      👋 <b>Namaste!</b> I’m <b>KrishiConnect</b> — your AI farming assistant.<br>
+      Ask about crops, soil, weather, or government schemes (in English, हिंदी, ಕನ್ನಡ).
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div style="
+    padding:10px; display:flex; gap:8px;
+    background:#f4f4f4; border-top:1px solid #ccc;
+  ">
+    <input id="chatUserInput" type="text" placeholder="Type here..." style="
+      flex:1; padding:10px 14px; border-radius:20px;
+      border:1px solid #ccc; outline:none; font-size:14px;">
+    <button id="chatSendBtn" style="
+      background:linear-gradient(135deg,#388e3c,#2e7d32);
+      color:white; border:none; border-radius:20px;
+      padding:8px 14px; cursor:pointer; font-size:14px;
+      transition: background 0.3s;">Send</button>
+  </div>
+</div>
+
+<script>
+const bubble = document.getElementById("chatbot-bubble");
+const popup = document.getElementById("chatbot-popup");
+const closeBtn = document.getElementById("chatbot-close");
+const chatMessages = document.getElementById("chatMessages");
+const input = document.getElementById("chatUserInput");
+const sendBtn = document.getElementById("chatSendBtn");
+
+bubble.addEventListener("click", ()=> {
+  popup.style.display = "flex";
+  setTimeout(()=> { popup.style.transform = "translateY(0)"; popup.style.opacity = "1"; }, 10);
+});
+closeBtn.addEventListener("click", ()=> {
+  popup.style.transform = "translateY(20px)"; popup.style.opacity = "0";
+  setTimeout(()=> popup.style.display = "none", 250);
+});
+
+sendBtn.addEventListener("click", sendChat);
+input.addEventListener("keypress", (e)=>{ if(e.key==="Enter") sendChat(); });
+
+// ✅ FIXED: Typing animation that supports HTML
+function typeHTML(element, html, speed = 15) {
+  let i = 0;
+  const temp = document.createElement("div");
+  temp.innerHTML = html;
+  const text = temp.textContent || temp.innerText;
+  element.innerHTML = "";
+  const interval = setInterval(() => {
+    element.innerHTML = html.substring(0, i);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    i++;
+    if (i >= html.length) clearInterval(interval);
+  }, speed);
+}
+
+async function sendChat(){
+  const msg = input.value.trim();
+  if(!msg) return;
+  appendMessage("👩‍🌾 You", msg, "right", "#c8e6c9");
+  input.value = "";
+
+  const botDiv = appendMessage("🤖 Bot", "⏳ Thinking...", "left", "#fff");
+
+  try {
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({message: msg})
+    });
+    const data = await res.json();
+
+    const reply = data.reply || "⚠️ Error, please try again.";
+    const formatted = formatBotReply(reply);
+
+    // ✅ Use HTML-safe typing
+    typeHTML(botDiv, `<strong>🤖 Bot:</strong><br>${formatted}`);
+  } catch {
+    botDiv.innerHTML = "<strong>⚠️ Bot:</strong> Chatbot unavailable.";
+  }
+}
+
+function appendMessage(sender, text, side="left", bg="#e8f5e9"){
+  const div = document.createElement("div");
+  div.style.background = bg;
+  div.style.padding = "10px 14px";
+  div.style.margin = "8px 0";
+  div.style.borderRadius = "14px";
+  div.style.display = "inline-block";
+  div.style.color = "#1b3815";
+  div.style.maxWidth = "85%";
+  div.style.alignSelf = side === "right" ? "flex-end" : "flex-start";
+  div.style.float = side;
+  div.style.clear = "both";
+  div.innerHTML = `<strong>${sender}:</strong> ${text}`;
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  return div;
+}
+
+// 🧠 Improved bot reply formatter
+function formatBotReply(text){
+  if(!text) return "";
+  return text
+    .replace(/\*\*(.*?)\*\*/g, "<b>$1</b>")      // bold
+    .replace(/\*/g, "• ")                        // bullets
+    .replace(/(\d+\.)/g, "<br><b>$1</b>")        // numbered list
+    .replace(/\n/g, "<br>")                      // line breaks
+    .trim();
+}
+</script>
+
+
+
+
+  <!-- -----------------------
+       Helpline Section
+       ----------------------- -->
+  <section id="helpline" class="block fade-up">
+    <div class="card">
+      <div class="section-title" data-i18n="helpline.title">📞 Farmer Helpline</div>
+      <ul style="margin-top:8px">
+        <li class="item"><a href="tel:18001801551">📱 <span data-i18n="helpline.kisan">Kisan Call Center:</span> 1800-180-1551</a></li>
+        <li class="item"><a href="mailto:kisanhelp@nic.in">📧 <span data-i18n="helpline.email">Email:</span> kisanhelp@nic.in</a></li>
+        <li class="item"><a href="https://farmer.gov.in" target="_blank">🌐 <span data-i18n="helpline.portal">Social / Portal:</span> farmer.gov.in</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- -----------------------
+       Feedback & Support (after Helpline)
+       ----------------------- -->
+  <section id="help" class="block fade-up">
+    <div class="card">
+      <div class="section-title" data-i18n="help.title">📬 Feedback & Support</div>
+      <p class="muted" data-i18n="help.muted">Tell us how we can improve — we value your feedback. This will open your mail app to send to <strong>shivaganesh00004@gmail.com</strong>.</p>
+      <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <input id="fbName" placeholder="Your name" data-i18n-placeholder="help.name"><br><br>
+          <input id="fbPhone" placeholder="Phone" data-i18n-placeholder="help.phone"><br><br>
+          <input id="fbEmail" placeholder="Email" data-i18n-placeholder="help.email"><br><br>
+        </div>
+        <div>
+          <textarea id="fbMessage" placeholder="Message / issue" rows="6" data-i18n-placeholder="help.message"></textarea>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="refresh-btn" id="submitFeedbackBtn" data-i18n="help.send">Send Feedback (Mail)</button>
+        <button class="refresh-btn" id="clearFeedbackBtn" data-i18n="help.clear">Clear</button>
+        <button class="refresh-btn" id="saveFeedbackBtn" data-i18n="help.save">Save Locally</button>
+      </div>
+      <div id="feedbackMsg" style="margin-top:10px;font-weight:700;color:var(--accent)"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- =========================
+     Footer
+     ========================= -->
+<footer>
+  <div class="footer-text" data-i18n="footer.text">© 2025 Krishi Connect | Grounded in Earth, Growing Forward</div>
+</footer>
+
+<!-- =========================
+     News Modal
+     ========================= -->
+<div class="modal-backdrop" id="newsModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="newsTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="newsTitle" data-i18n="news.modalTitle">More Agri News — AgriculturePost</div>
+      <button class="modal-close" id="closeNewsBtn" data-i18n="modal.close">Close</button>
+    </div>
+    <div style="padding:12px;">
+      <iframe id="newsIframe" src="https://www.agriculturepost.com/" style="width:100%;height:520px;border:0;border-radius:8px;"></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- =========================
+     Agmarknet Full-width Modal (main page)
+     ========================= -->
+<div class="modal-backdrop" id="agmarknetModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="agTitle" style="width:100%;max-width:1200px;">
+    <div class="modal-header">
+      <div class="modal-title" id="agTitle" data-i18n="ag.title">Agmarknet — Official Market Portal (Main Page)</div>
+      <button class="modal-close" id="closeAgmarknetBtn" data-i18n="modal.close">Close</button>
+    </div>
+
+    <!-- iframe container -->
+    <div class="iframed-container" id="agIframeWrap">
+      <!-- iframe will be inserted dynamically -->
+      <iframe id="agIframe" class="iframed-iframe" src="https://agmarknet.gov.in/" title="Agmarknet - Market" sandbox="allow-same-origin allow-scripts allow-forms allow-popups" ></iframe>
+
+      <!-- fallback box (hidden by default) -->
+      <div id="agIframeFallback" class="iframe-fallback" style="display:none;margin:18px">
+        <h3 style="margin-bottom:6px;color:#8b2b00" data-i18n="ag.fallbackTitle">Embedding blocked or failed</h3>
+        <p style="margin-bottom:8px" data-i18n="ag.fallbackMsg">This site may prevent embedding (X-Frame-Options or Content-Security-Policy). Use the button below to open Agmarknet in a new tab.</p>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
+          <button id="agOpenNewTab" class="refresh-btn" data-i18n="ag.openNew">Open Agmarknet in New Tab</button>
+          <button id="agRetryEmbed" class="refresh-btn" data-i18n="ag.retry">Retry Embed</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- =========================
+     Video Popup Overlay
+     ========================= -->
+<div id="videoOverlay" class="video-overlay" role="dialog" aria-modal="true" style="display:none">
+  <div class="video-frame" id="videoFrameContainer">
+    <div class="video-header">
+      <strong id="videoTitle" style="font-weight:800;color:var(--accent);margin-left:8px">Video</strong>
+      <button class="video-close" id="closeVideoBtn" data-i18n="modal.close">Close</button>
+    </div>
+    <div id="videoInner" style="height:calc(100% - 44px);">
+      <!-- iframe inserted dynamically -->
+    </div>
+  </div>
+</div>
+
+
+
+<!-- =========================
+     Leaflet JS
+     ========================= -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+/* ============================================================
+   Krishi Connect — Full EX.html script with i18n language dropdown
+   ============================================================ */
+
+/* -------------------------
+   Small helper
+   ------------------------- */
+function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c])); }
+
+/* -------------------------
+   IntersectionObserver for fade-in sections
+   ------------------------- */
+const fadeItems = document.querySelectorAll('.fade-up');
+const fadeIo = new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      en.target.classList.add('visible');
+      fadeIo.unobserve(en.target);
+    }
+  });
+},{threshold:0.18});
+fadeItems.forEach(it=>fadeIo.observe(it));
+
+/* -------------------------
+   Smooth nav
+   ------------------------- */
+document.querySelectorAll('nav.nav a').forEach(a=>{
+  a.addEventListener('click', e=>{
+    e.preventDefault();
+    document.querySelectorAll('nav.nav a').forEach(x=>x.classList.remove('active'));
+    a.classList.add('active');
+    const id = a.getAttribute('href').substring(1);
+    const el = document.getElementById(id);
+    if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
+
+/* -------------------------
+   Theme toggle
+   ------------------------- */
+const themeBtn = document.getElementById('navThemeToggle');
+function applyTheme(theme){ document.body.setAttribute('data-theme', theme); try{ localStorage.setItem('krishi_theme', theme); }catch(e){} }
+const savedTheme = (function(){ try{ return localStorage.getItem('krishi_theme'); }catch(e){ return null; } })();
+applyTheme(savedTheme || 'light');
+themeBtn.addEventListener('click', ()=>{ const cur = document.body.getAttribute('data-theme') || 'light'; applyTheme(cur === 'light' ? 'dark' : 'light'); });
+
+/* ============================================================
+   I18N: language dictionary and runtime switcher
+   - dropdown in navbar with small flags
+   - translates elements that have data-i18n or data-i18n-placeholder
+   ============================================================ */
+
+const i18n = {
+  en: {
+  /* ================= NAV ================= */
+  'nav.home':'Home',
+  'nav.news':'News',
+  'nav.market':'Market',
+  'nav.weather':'Weather',
+  'nav.apmc':'APMC',
+  'nav.farmlinks':'Market Links',
+  'nav.crop':'Disease',
+  'nav.tips':'Tips',
+  'nav.educ':'Education',
+  'nav.help':'Support',
+
+  /* ================= HERO ================= */
+  'hero.krishi':'🌾 KRISHI',
+  'hero.connect':'CONNECT',
+  'hero.sub':'Empowering farmers with real-time insights & guidance 🌱🚜',
+
+  /* ================= NEWS ================= */
+  'news.title':'Krishi Connect — Agriculture News',
+  'news.refresh':'Refresh',
+  'news.searchPlaceholder':'Search agriculture news...',
+  'news.lastUpdated':'Last updated',
+  'news.noData':'No news found.',
+  'news.modalTitle':'More Agri News — AgriculturePost',
+
+  /* ================= INFO CARDS ================= */
+  'info.weather':'Live Weather',
+  'info.mandi':'Live Mandi Prices',
+  'info.loading':'Loading...',
+
+  /* ================= MARKET ================= */
+  'market.title':'📈 Market / Mandi Rates',
+  'market.commodity':'Commodity',
+  'market.price':'Price (₹/Quintal)',
+  'market.market':'Market',
+  'market.state':'State',
+  'market.source':'Source',
+  'market.moreLinks':'More Market Links',
+  'market.loadingTable':'Loading current mandi rates...',
+
+  /* ================= WEATHER ================= */
+  'weather.title':'🌤️ Weather',
+  'weather.cityPlaceholder':'Enter city (e.g. Delhi)',
+  'weather.check':'Check Weather',
+  'weather.forecast':'5-Day Forecast',
+  'weather.suggestions':'Smart Farm Suggestions',
+  'weather.cityNotFound':'City not found. Try another.',
+  'weather.error':'Error fetching weather.',
+  'weather.updated':'Updated',
+
+  /* ================= WEATHER TIPS ================= */
+  'weather.tip.noRain':'No rain expected — good day for irrigation or sowing.',
+  'weather.tip.lightRain':'Light showers predicted — postpone pesticide spraying.',
+  'weather.tip.heavyRain':'Heavy rain expected — avoid fertilizer application today.',
+  'weather.tip.hot':'High temperature — irrigate early morning or late evening.',
+  'weather.tip.cold':'Cool night — protect seedlings from cold stress.',
+  'weather.tip.fog':'Fog conditions — delay pesticide use until 10 AM.',
+  'weather.tip.storm':'Thunderstorms likely — store harvested produce safely.',
+
+  /* ================= APMC ================= */
+  'apmc.myLocation':'My Location',
+  'apmc.searchCity':'Search City',
+  'apmc.loading':'Searching nearby APMC centers...',
+  'apmc.notFound':'No APMC centers found near this city.',
+  'apmc.locationDenied':'Location access denied.',
+  'apmc.mapLoaded':'Map loaded successfully.',
+
+  /* ================= FARM LINKS ================= */
+  'farmlinks.title':'🚜 Market Links — Buy / Sell / Rent',
+  'farmlinks.openPortal':'Open Farmer Portal (Popup)',
+  'farmlinks.openPortalTab':'Open Farmer Portal (New Tab)',
+
+  /* ================= LISTINGS ================= */
+  'listings.name':'Your name',
+  'listings.phone':'Phone (10 digits)',
+  'listings.title':'Title (e.g., "Wheat - 10 quintal")',
+  'listings.desc':'Description (location, price, availability)',
+  'listings.post':'Post Listing',
+  'listings.clear':'Clear',
+  'listings.recent':'Recent Listings',
+  'listings.sell':'Sell Produce',
+  'listings.buy':'Buy Produce',
+  'listings.rent':'Rent Machinery',
+  'listings.offer_rent':'Offer Machinery for Rent',
+  'listings.fill':'Please fill name, phone, title and description.',
+  'listings.phoneInvalid':'Enter valid 10-digit phone number.',
+  'listings.posted':'Listing posted locally.',
+  'listings.removed':'Listing removed.',
+  'listings.remove':'Remove',
+  'listings.removeConfirm':'Remove this listing?',
+  'listings.call':'Call',
+  'listings.no':'No listings yet.',
+  'listings.popupBlocked':'Popup blocked! Please allow popups for this site.',
+
+  /* ================= EDUCATION ================= */
+  'educ.title':'🎓 Farmer Education Hub',
+  'educ.refresh':'Refresh Videos',
+
+  /* ================= FERTILIZER ================= */
+  'fert.title':'🌱 Fertilizer & Soil Advisor',
+  'fert.areaPlaceholder':'Area (acres)',
+  'fert.calc':'Calculate',
+
+  /* ================= ADVISORY ================= */
+  'advisory.title':'🌾 Advisory Tips',
+
+  /* ================= DISEASE ================= */
+  'disease.title':'🌾 Crop Disease Prediction',
+  'disease.upload':'Upload Image',
+  'disease.demoBtn':'Predict Disease',
+
+  /* ================= HELPLINE ================= */
+  'helpline.title':'📞 Farmer Helpline',
+  'helpline.kisan':'Kisan Call Center:',
+  'helpline.email':'Email:',
+  'helpline.portal':'Portal:',
+
+  /* ================= HELP ================= */
+  'help.title':'📬 Feedback & Support',
+  'help.name':'Your name',
+  'help.phone':'Phone',
+  'help.email':'Email',
+  'help.message':'Message / issue',
+  'help.send':'Send Feedback',
+  'help.clear':'Clear',
+  'help.save':'Save Locally',
+
+  /* ================= FOOTER ================= */
+  'footer.text':'© 2025 Krishi Connect | Grounded in Earth, Growing Forward',
+
+  /* ================= MODAL ================= */
+  'modal.close':'Close'
+}
+,
+
+  hi: {
+    /* ================= NEWS EXTRA ================= */
+'news.refresh':'रीफ़्रेश',
+'news.searchPlaceholder':'कृषि समाचार खोजें...',
+'news.lastUpdated':'अंतिम अपडेट',
+'news.noData':'कोई समाचार नहीं मिला।',
+
+/* ================= INFO CARDS ================= */
+'info.weather':'लाइव मौसम',
+'info.mandi':'लाइव मंडी दरें',
+'info.loading':'लोड हो रहा है...',
+
+/* ================= MARKET TABLE ================= */
+'market.commodity':'उत्पाद',
+'market.price':'कीमत (₹/क्विंटल)',
+'market.market':'मंडी',
+'market.state':'राज्य',
+'market.source':'स्रोत',
+'market.moreLinks':'अधिक मंडी लिंक',
+'market.loadingTable':'मंडी दरें लोड हो रही हैं...',
+
+/* ================= MODAL ================= */
+'modal.moreMarket':'आधिकारिक कृषि बाजार लिंक',
+
+/* ================= WEATHER ADVANCED ================= */
+'weather.forecast':'5-दिवसीय पूर्वानुमान',
+'weather.suggestions':'स्मार्ट कृषि सुझाव',
+'weather.cityNotFound':'शहर नहीं मिला। पुनः प्रयास करें।',
+'weather.error':'मौसम प्राप्त करने में त्रुटि।',
+'weather.updated':'अपडेट किया गया',
+
+/* ================= WEATHER TIPS ================= */
+'weather.tip.noRain':'बारिश नहीं — सिंचाई या बुवाई के लिए अच्छा दिन।',
+'weather.tip.lightRain':'हल्की बारिश — कीटनाशक छिड़काव टालें।',
+'weather.tip.heavyRain':'तेज़ बारिश — उर्वरक डालने से बचें।',
+'weather.tip.hot':'अधिक तापमान — सुबह या शाम सिंचाई करें।',
+'weather.tip.cold':'ठंडी रात — पौधों को ठंड से बचाएँ।',
+'weather.tip.fog':'कोहरा — सुबह 10 बजे के बाद छिड़काव करें।',
+'weather.tip.storm':'तूफ़ान की संभावना — फसल सुरक्षित रखें।',
+
+/* ================= APMC MAP ================= */
+'apmc.myLocation':'मेरा स्थान',
+'apmc.searchCity':'शहर खोजें',
+'apmc.loading':'नज़दीकी एपीएमसी खोजी जा रही है...',
+'apmc.notFound':'इस शहर के पास एपीएमसी नहीं मिली।',
+'apmc.locationDenied':'स्थान की अनुमति अस्वीकृत।',
+'apmc.mapLoaded':'मानचित्र सफलतापूर्वक लोड हुआ।',
+
+/* ================= LISTINGS EXTRA ================= */
+'listings.fill':'कृपया नाम, फ़ोन, शीर्षक और विवरण भरें।',
+'listings.phoneInvalid':'मान्य 10-अंकीय फ़ोन नंबर दर्ज करें।',
+'listings.posted':'लिस्टिंग सफलतापूर्वक जोड़ी गई।',
+'listings.removed':'लिस्टिंग हटाई गई।',
+'listings.remove':'हटाएँ',
+'listings.removeConfirm':'क्या आप यह लिस्टिंग हटाना चाहते हैं?',
+'listings.call':'कॉल करें',
+'listings.no':'अभी कोई लिस्टिंग नहीं है।',
+'listings.popupBlocked':'पॉपअप अवरुद्ध है। कृपया अनुमति दें।',
+
+    'nav.home':'होम','nav.news':'समाचार','nav.market':'बाज़ार','nav.weather':'मौसम','nav.apmc':'एपीएमसी','nav.educ':'शिक्षा','nav.farmlinks':'बाज़ार लिंक','nav.help':'सहायता',
+    'hero.krishi':'🌾 कृषी','hero.connect':'कनेक्ट','hero.sub':'किसानों को वास्तविक समय की जानकारी और मार्गदर्शन प्रदान करना 🌱🚜',
+    'news.title':'ताज़ा कृषि समाचार','news.fetch':'ताज़ा समाचार लाओ','news.more':'अधिक कृषि समाचार','news.muted':'कृषि फ़ीड से शीर्ष समाचार (स्रोत खोलने के लिए क्लिक करें)','news.loading':'समाचार लोड हो रहा है...',
+    'market.title':'📈 मंडी/बाज़ार दरें','market.refresh':'रीफ़्रेश','market.openAg':'Agmarknet खोलें (मुख्य पृष्ठ)','market.muted':'लाइव दरें (सर्वोत्तम प्रयास)। Agmarknet मुख्य पृष्ठ एक ओवरले मोडल में खुलता है; एम्बेडिंग असफल होने पर फ़ॉलबैक दिखेगा।','market.loading':'बाज़ार डेटा लोड हो रहा है...',
+    'weather.title':'🌤️ मौसम','weather.muted':'शहर द्वारा जाँच करें','weather.cityPlaceholder':'शहर दर्ज करें (जैसे दिल्ली)','weather.check':'जाँच','weather.loading':'मौसम लोड हो रहा है...',
+    'apmc.title':'🗺️ निकटतम एपीएमसी मानचित्र','apmc.refresh':'मेरा स्थान ताज़ा करें','apmc.cityPlaceholder':'शहर दर्ज करें (जैसे गदग)','apmc.enterCity':'शहर दर्ज करें','apmc.muted':'मानचित्र आपके वर्तमान स्थान को प्राप्त करेगा (यदि अनुमति है) और किसी भी मैन्युअल रूप से दर्ज शहर पर केंद्रित करेगा।',
+    'farmlinks.title':'🚜 बाजार लिंक — खरीदें/बेचें/किराये पर लें','farmlinks.muted':'खरीद/बिक्री/किराये के ऑफ़र ब्राउज़ करने के लिए आधिकारिक किसान पोर्टल खोलें (एम्बेड मोडल)। नीचे क्लाइंट-साइड लिस्टिंग डेमो।','farmlinks.openPortal':'किसान पोर्टल खोलें (पॉपअप)','farmlinks.openPortalTab':'किसान पोर्टल खोलें (नए टैब)',
+    'listings.name':'आपका नाम','listings.phone':'फ़ोन (10 अंक)','listings.title':'शीर्षक (जैसे, "गेहूँ - 10 क्विंटल")','listings.desc':'विवरण (स्थान, कीमत, उपलब्धता)','listings.post':'लिस्टिंग पोस्ट करें','listings.clear':'सफ़ाई','listings.recent':'हाल की लिस्टिंग (स्थानीय)', 'listings.sell':'उत्पाद बेचें','listings.buy':'उत्पाद खरीदें','listings.rent':'मशीनरी किराये पर लें','listings.offer_rent':'मशीनरी किराये पर दें',
+    'educ.title':'🎓 किसान शिक्षा हब','educ.refresh':'वीडियो रीफ़्रेश','educ.muted':'व्यावहारिक शॉर्ट वीडियो देखें — प्ले करने के लिए कार्ड पर क्लिक करें।',
+    'fert.title':'🌱 उर्वरक और मिट्टी सलाह','fert.muted':'खुराक और मिट्टी परीक्षण स्मरण', 'fert.areaPlaceholder':'क्षेत्र (एकड़)','fert.rice':'चावल','fert.wheat':'गेहूँ','fert.maize':'मक्का','fert.cotton':'कपास','fert.calc':'गणना',
+    'advisory.title':'🌾 सलाह सुझाव','advisory.item1':'💧 गहरी सिंचाई से जड़ें बेहतर बनती हैं','advisory.item2':'🌿 हर मौसम में कंपोस्ट और ऑर्गेनिक पदार्थ डालें','advisory.item3':'🚜 श्रम बचाने के लिए सरल मैकेनाइज़ेशन का उपयोग करें','advisory.item4':'⚡ सब्सिडी योजनाओं को नियमित रूप से ट्रैक करें',
+    'disease.title':'🦠 पत्ती रोग डेमो','disease.muted':'सानुकूलन के लिए छवि अपलोड करें','disease.upload':'छवि अपलोड','disease.demoBtn':'डेमो भविष्यवाणी',
+    'helpline.title':'📞 किसान हेल्पलाइन','helpline.kisan':'किसान कॉल सेंटर:','helpline.email':'ईमेल:','helpline.portal':'पोर्टल:',
+    'help.title':'📬 प्रतिपुष्टि और सहायता','help.muted':'हमें बताइए कि हम कैसे सुधार कर सकते हैं — आपकी प्रतिक्रिया मूल्यवान है। यह आपके मेल ऐप को खोलकर भेजेगा: <strong>shivaganesh00004@gmail.com</strong>.','help.name':'आपका नाम','help.phone':'फ़ोन','help.email':'ईमेल','help.message':'संदेश / समस्या','help.send':'प्रतिक्रिया भेजें (मेल)','help.clear':'साफ़ करें','help.save':'स्थानीय रूप से सहेजें',
+    'footer.text':'© 2025 Krishi Connect | जमीन में जड़े, आगे बढ़ते हुए',
+    'modal.close':'बंद करें','news.modalTitle':'अधिक कृषि समाचार — AgriculturePost',
+    'ag.title':'Agmarknet — आधिकारिक मंडी पोर्टल (मुख्य पृष्ठ)','ag.fallbackTitle':'एम्बेडिंग अवरुद्ध या विफल','ag.fallbackMsg':'यह साइट एम्बेडिंग को रोक सकती है (X-Frame-Options या Content-Security-Policy). नीचे दिए गए बटन से Agmarknet नए टैब में खोलें।','ag.openNew':'Agmarknet नए टैब में खोलें','ag.retry':'फिर से एम्बेड करें'
+  },
+  kn: {
+    /* ================= NEWS EXTRA ================= */
+'news.refresh':'ರಿಫ್ರೆಶ್',
+'news.searchPlaceholder':'ಕೃಷಿ ಸುದ್ದಿಯನ್ನು ಹುಡುಕಿ...',
+'news.lastUpdated':'ಕೊನೆಯ ಅಪ್‌ಡೇಟ್',
+'news.noData':'ಯಾವುದೇ ಸುದ್ದಿ ಲಭ್ಯವಿಲ್ಲ.',
+
+/* ================= INFO CARDS ================= */
+'info.weather':'ಲೈವ್ ಹವಾಮಾನ',
+'info.mandi':'ಲೈವ್ ಮಂಡಿ ದರಗಳು',
+'info.loading':'ಲೋಡ್ ಆಗುತ್ತಿದೆ...',
+
+/* ================= MARKET TABLE ================= */
+'market.commodity':'ಉತ್ಪನ್ನ',
+'market.price':'ಬೆಲೆ (₹/ಕ್ವಿಂಟಲ್)',
+'market.market':'ಮಾರುಕಟ್ಟೆ',
+'market.state':'ರಾಜ್ಯ',
+'market.source':'ಮೂಲ',
+'market.moreLinks':'ಹೆಚ್ಚಿನ ಮಾರುಕಟ್ಟೆ ಕೊಂಡಿಗಳು',
+'market.loadingTable':'ಮಂಡಿ ದರಗಳು ಲೋಡ್ ಆಗುತ್ತಿದೆ...',
+
+/* ================= MODAL ================= */
+'modal.moreMarket':'ಅಧಿಕೃತ ಕೃಷಿ ಮಾರುಕಟ್ಟೆ ಕೊಂಡಿಗಳು',
+
+/* ================= WEATHER ADVANCED ================= */
+'weather.forecast':'5 ದಿನಗಳ ಮುನ್ಸೂಚನೆ',
+'weather.suggestions':'ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ಸಲಹೆಗಳು',
+'weather.cityNotFound':'ನಗರ ಕಂಡುಬಂದಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+'weather.error':'ಹವಾಮಾನ ಪಡೆಯುವಲ್ಲಿ ದೋಷ.',
+'weather.updated':'ನವೀಕರಿಸಲಾಗಿದೆ',
+
+/* ================= WEATHER TIPS ================= */
+'weather.tip.noRain':'ಮಳೆ ಇಲ್ಲ — ನೀರಾವರಿ ಅಥವಾ ಬಿತ್ತನೆಗೆ ಉತ್ತಮ ದಿನ.',
+'weather.tip.lightRain':'ಸ್ವಲ್ಪ ಮಳೆ — ಕೀಟನಾಶಕ ಸ್ಪ್ರೇ ಮುಂದೂಡಿ.',
+'weather.tip.heavyRain':'ಹೆಚ್ಚು ಮಳೆ — ಗೊಬ್ಬರ ಹಾಕುವುದನ್ನು ತಪ್ಪಿಸಿ.',
+'weather.tip.hot':'ಹೆಚ್ಚು ತಾಪಮಾನ — ಬೆಳಿಗ್ಗೆ ಅಥವಾ ಸಂಜೆ ನೀರಾವರಿ ಮಾಡಿ.',
+'weather.tip.cold':'ಚಳಿ ರಾತ್ರಿ — ಬೆಳೆಗಳನ್ನು ರಕ್ಷಿಸಿ.',
+'weather.tip.fog':'ಮಂಜು — ಬೆಳಿಗ್ಗೆ 10 ನಂತರ ಸ್ಪ್ರೇ ಮಾಡಿ.',
+'weather.tip.storm':'ಮಳೆಗಾಳಿ — ಕೊಯ್ಲು ಸುರಕ್ಷಿತವಾಗಿ ಇಡಿ.',
+
+/* ================= APMC MAP ================= */
+'apmc.myLocation':'ನನ್ನ ಸ್ಥಳ',
+'apmc.searchCity':'ನಗರ ಹುಡುಕಿ',
+'apmc.loading':'ಸಮೀಪದ ಎಪಿಎಂಸಿ ಹುಡುಕಲಾಗುತ್ತಿದೆ...',
+'apmc.notFound':'ಈ ನಗರದ ಬಳಿ ಎಪಿಎಂಸಿ ಕಂಡುಬಂದಿಲ್ಲ.',
+'apmc.locationDenied':'ಸ್ಥಳ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ.',
+'apmc.mapLoaded':'ನಕ್ಷೆ ಯಶಸ್ವಿಯಾಗಿ ಲೋಡ್ ಆಯಿತು.',
+
+/* ================= LISTINGS EXTRA ================= */
+'listings.fill':'ದಯವಿಟ್ಟು ಹೆಸರು, ಫೋನ್, ಶೀರ್ಷಿಕೆ ಮತ್ತು ವಿವರಣೆ ಭರ್ತಿ ಮಾಡಿ.',
+'listings.phoneInvalid':'ಮಾನ್ಯವಾದ 10 ಅಂಕಿಯ ಫೋನ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.',
+'listings.posted':'ಲಿಸ್ಟಿಂಗ್ ಯಶಸ್ವಿಯಾಗಿ ಸೇರಿಸಲಾಗಿದೆ.',
+'listings.removed':'ಲಿಸ್ಟಿಂಗ್ ಅಳಿಸಲಾಗಿದೆ.',
+'listings.remove':'ತೆಗೆದುಹಾಕಿ',
+'listings.removeConfirm':'ಈ ಲಿಸ್ಟಿಂಗ್ ಅಳಿಸಬೇಕೆ?',
+'listings.call':'ಕರೆ ಮಾಡಿ',
+'listings.no':'ಇನ್ನೂ ಯಾವುದೇ ಲಿಸ್ಟಿಂಗ್ ಇಲ್ಲ.',
+'listings.popupBlocked':'ಪಾಪ್ಅಪ್ ತಡೆಯಲಾಗಿದೆ. ಅನುಮತಿ ನೀಡಿ.',
+
+    'nav.home':'ಮುಖಪುಟ','nav.news':'ಸುದ್ದಿಗಳು','nav.market':'ಮಾರುಕಟ್ಟೆ','nav.weather':'ವಾಯುಮಂಡಲ','nav.apmc':'ಎಪಿಎಂസി','nav.educ':'ಶಿಕ್ಷಣ','nav.farmlinks':'ಮಾರುಕಟ್ಟೆ ಲಿಂಕ್','nav.help':'ಸಹಾಯ',
+    'hero.krishi':'🌾 ಕೃಷಿ','hero.connect':'ಕನೆಕ್ಟ್','hero.sub':'ಕೃಷಿಕರಿಗೆ ವಾಸ್ತವ-ಸಮಯದ ಮಾಹಿತಿ ಮತ್ತು ಮಾರ್ಗದರ್ಶನವನ್ನು ಒದಗಿಸುತ್ತಿದೆ 🌱🚜',
+    'news.title':'📰 ತಾಜಾ ಕೃಷಿ ಸುದ್ದಿ','news.fetch':'ಸುದ್ದಿ تازه کړئ','news.more':'ಹೆಚ್ಚಿನ ಕೃಷಿ ಸುದ್ದಿ','news.muted':'ಕೃಷಿ ಫೀಡ್‌ಗಳಿಂದ ಪ್ರಮುಖ ಶೀರ್ಷಿಕೆಗಳು (ಸೋರ್ಸ್ ತೆರೆಯಲು ಕ್ಲಿಕ್ ಮಾಡಿ)','news.loading':'ಸುದ್ದಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...',
+    'market.title':'📈 ಮಾರುಕಟ್ಟೆ/ಮಂಡಿ ದರಗಳು','market.refresh':'ರಿಫ್ರೆಶ್','market.openAg':'Agmarknet ತೆರೆ (ಮುಖ್ಯ ಪುಟ)','market.muted':'ಲೈವ್ ದರಗಳು (ಉತ್ತಮ ಪ್ರಯತ್ನ). Agmarknet ಮುಖ್ಯ ಪುಟ ಫುಲ್-ವೈಡ್ ಓವರ್‌ಲೇ ಮಿಡಲ್ ನಲ್ಲಿ ತೆರೆದುಕೊಳ್ಳುತ್ತದೆ; ಎಂಬೆಡ್ಡಿಂಗ್ ನಿಷೇಧವಾದರೆFallback ತೋರಿಸು.','market.loading':'ಮಾರುಕಟ್ಟೆ ಡೇಟಾ ಲೋಡ್ ಆಗುತ್ತಿದೆ...',
+    'weather.title':'🌤️ ಹವಾಮಾನ','weather.muted':'ನಗರದ ಆಧಾರದಲ್ಲಿ ಪರಿಶೀಲಿಸಿ','weather.cityPlaceholder':'ನಗರವನ್ನು ನಮೂದಿಸಿ (ಉದಾ: Delhi)','weather.check':'ಪರೀಕ್ಷಿಸಿ','weather.loading':'ಹವಾಮಾನ ಲೋಡ್ ಆಗುತ್ತಿದೆ...',
+    'apmc.title':'🗺️ ಸಮೀಪದ ಎಪಿಎಂಸಿ ನಕ್ಷೆ','apmc.refresh':'ನನ್ನ ಸ್ಥಳವನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ','apmc.cityPlaceholder':'ನಗರ ನಮೂದಿಸಿ (ಉದಾ: Gadag)','apmc.enterCity':'ನಗರ ನಮೂದಿಸಿ','apmc.muted':'ನಕ್ಷೆ ನಿಮ್ಮ ಪ್ರಸ್ತುತ ಸ್ಥಳವನ್ನು ಪಡೆದು (ಅನುಮತಿ ಇದ್ದರೆ) ಅಥವಾ ನೀವು ನಮೂದಿಸಿದ ನಗರಕ್ಕೆ ಕೇಂದ್ರಗೊಳಿಸುತ್ತದೆ.',
+    'farmlinks.title':'🚜 ಮಾರುಕಟ್ಟೆ ಕೊಂಡಿಗಳು — ಖರೀದಿ / ಮಾರಾಟ / ಬಾಡಿಗೆ','farmlinks.muted':'ಖರೀದಿ/ಮಾರಾಟ/ಬಾಡಿಗೆಗಾಗಿ ಅಧಿಕೃತ ರೈತ ಪೋರ್ಟಲ್ ಅನ್ನು ತೆರೆಯಿರಿ (ಎಂಬೆಡಡ್ ಮೋಡಲ್). ಕೆಳಗೆ ಸ್ಥಳೀಯ ಲಿಸ್ಟಿಂಗ್ ಡೆಮೊ ಇದೆ.','farmlinks.openPortal':'ರೈತ ಪೋರ್ಟಲ್ ತೆರೆಯಿರಿ (ಪಾಪ್ಅಪ್)','farmlinks.openPortalTab':'ರೈತ ಪೋರ್ಟಲ್ (ಹೊಸ ಟ್ಯಾಬ್) ತೆರೆಯಿರಿ',
+    'listings.name':'ನಿಮ್ಮ ಹೆಸರು','listings.phone':'ಫೋನ್ (10 ಅಂಕಿ)','listings.title':'ಶೀರ್ಷಿಕೆ (ಉದಾ: "ಗೋಧಿ - 10 ಕ್ವಿಂಟಲ್")','listings.desc':'ವಿವರಣೆ (ಸ್ಥಳ, ಬೆಲೆ, ಲಭ್ಯತೆ)','listings.post':'ಲಿಸ್ಟಿಂಗ್ ಪೋಸ್ಟ್ ಮಾಡಿ','listings.clear':'ಸ್ಲಿಯರ್','listings.recent':'ಇತ್ತೀಚಿನ ಲಿಸ್ಟಿಂಗ್ಸ್ (ಸ್ಥಳೀಯ)','listings.sell':'ಉತ್ಪನ್ನ ಮಾರಾಟ','listings.buy':'ಉತ್ಪನ್ನ ಖರೀದಿ','listings.rent':'ಯಂತ್ರೋಪಕರಣ ಬಾಡಿಗೆ','listings.offer_rent':'ಯಂತ್ರೋಪಕರಣ ಬಾಡಿಗೆಗೆ ಕೊಡು',
+    'educ.title':'🎓 ರೈತ ಶಿಕ್ಷಣ ಹಬ್','educ.refresh':'ವೀಡಿಯೋ ಪುನರ್‌ಲೋಡ್','educ.muted':'ಪ್ರಾಯೋಗಿಕ ಶಾರ್ಟ್ ವೀಡಿಯೋಗಳನ್ನು ವೀಕ್ಷಿಸಿ — ಪ್ಲೇ ಮಾಡಲು ಕಾರ್ಡ್ ಕ್ಲಿಕ್ ಮಾಡಿ.',
+    'fert.title':'🌱 ಖಾರೆ ಮತ್ತು ಮண் ಸಲಹೆ','fert.muted':'ಮೂಲ್ಯಮಾಪನ ಮತ್ತು ಮಣ್ಣು ಪರೀಕ್ಷೆಯ ಸ್ಮರಣಿಕೆ','fert.areaPlaceholder':'ಪ್ರದೇಶ (ಎಕರೆ)', 'fert.rice':'ಅನ್ನ','fert.wheat':'ಗೋಧಿ','fert.maize':'ಮಕ್ಕಾ','fert.cotton':'ಹತ್ತಿ','fert.calc':'ಹ остальные',
+    'advisory.title':'🌾 ಸಲಹೆಗಳು','advisory.item1':'💧 ನೀರಿನ ಆಳವಾದ ನೀರಿಸುವಿಕೆ ಜಡರಿಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ','advisory.item2':'🌿 ಪ್ರತಿ ಹಂಗಾವಳಿಯಲ್ಲಿ ರಾಸಾಯನಿಕ ಮತ್ತು ಆರ್ಗ್ಯಾನಿಕ್ ವಸ್ತುಗಳನ್ನು ಸೇರಿಸಿ','advisory.item3':'🚜 ಕಾರ್ಯದಕ್ಷತೆಗೆ ಸರಳ ಯಂತ್ರೋಪಕರಣ ಬಳಸಿ','advisory.item4':'⚡ ಅನುದಾನYs योजनைகளை ನಿಯಮಿತವಾಗಿ ನೋಡಿಕೊಳ್ಳಿ',
+    'disease.title':'🦠 ದಾಳಿಯ ರೋಗ ಡೆಮೋ','disease.muted':'ಅನುಕೂಲಿತ ಪತ್ತೆಗಾಗಿ ಚಿತ್ರ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ','disease.upload':'ಚಿತ್ರ ಅಪ್‌ಲೋಡ್','disease.demoBtn':'ಡೆಮೋ ಪ予',
+    'helpline.title':'📞 ರೈತ ಸಹಾಯಲೇನ','helpline.kisan':'ಕಿಸಾನ್ ಕಾಲ್ ಸೆಂಟರ್:','helpline.email':'ಇ-ಮೇಲ್:','helpline.portal':'ಪೋರ್ಟಲ್:',
+    'help.title':'📬 ಪ್ರತಿಕ್ರಿಯೆ ಮತ್ತು ಬೆಂಬಲ','help.muted':'ನಿಮ್ಮ ಪ್ರತಿಕ್ರಿಯೆ ನಮಗೆ ಮುಖ್ಯ. ಇದು ನಿಮ್ಮ ಮೇಲ್ ಅಪ್ ತೆರೆಯುತ್ತದೆ ಮತ್ತು ಕಳುಹಿಸುತ್ತದೆ: <strong>shivaganesh00004@gmail.com</strong>.','help.name':'ನಿಮ್ಮ ಹೆಸರು','help.phone':'ದೂರವಾಣಿ','help.email':'ಇ-ಮೇಲ್','help.message':'ಸಂದೇಶ / ಸಮಸ್ಯೆ','help.send':'ಪ್ರತಿಕ್ರಿಯೆ ಕಳುಹಿಸಿ (ಮೇಲ್)','help.clear':'ಸ್ಪಷ್ಟ','help.save':'ಸ್ಥಳೀಯವಾಗಿ ಉಳಿಸಿ',
+    'footer.text':'© 2025 Krishi Connect | ನೆಲದಲ್ಲಿ ದೃದವಾಗಿ, ಮುಂದಕ್ಕೆ ಬೆಳೆಯೋಣ',
+    'modal.close':'ಮುಚ್ಚು','news.modalTitle':'ಹೆಚ್ಚಿನ ಕೃಷಿ ಸುದ್ದಿ — AgriculturePost',
+    'ag.title':'Agmarknet — ಅಧಿಕೃತ ಮಾರುಕಟ್ಟೆ ಪೋರ್ಟಲ್ (ಮೆನ್ ಪುಟ)','ag.fallbackTitle':'ಎಂಬೆಡ್ಡಿಂಗ್ ತಡೆಯಲ್ಪಟ್ಟಿದೆ ಅಥವಾ ವಿಫಲವಾಗಿದೆ','ag.fallbackMsg':'ಈ ಸೈಟ್ ಎಂಬೆಡ್ಡಿಂಗ್ ಅನ್ನು ತಡೆಯಬಹುದು (X-Frame-Options ಅಥವಾ CSP). Agmarknet ಅನ್ನು ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯಲು ಕೆಳಗಿನ ಬಟನ್ ಬಳಸಿರಿ.','ag.openNew':'Agmarknet ಅನ್ನು ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ','ag.retry':'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ'
+  }
+};
+
+/* set default language */
+let currentLang = localStorage.getItem('krishi_lang') || 'en';
+
+/* utility: translate visible elements */
+function translatePage(lang){
+  if(!i18n[lang]) lang = 'en';
+  currentLang = lang;
+  localStorage.setItem('krishi_lang', lang);
+  // update lang button label & flag
+  const lb = document.getElementById('langLabel'), lf = document.getElementById('langFlag');
+  if(lang === 'en'){ lb.textContent = 'English'; lf.textContent = '🇬🇧'; }
+  else if(lang === 'hi'){ lb.textContent = 'हिंदी'; lf.textContent = '🇮🇳'; }
+  else if(lang === 'kn'){ lb.textContent = 'ಕನ್ನಡ'; lf.textContent = '🇮🇳'; }
+
+  // translate elements with data-i18n
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    if(i18n[lang][key] !== undefined){
+      // set html if contains tags (like help.muted contains <strong>), otherwise textContent
+      const val = i18n[lang][key];
+      if(val.includes('<') && val.includes('>')) el.innerHTML = val; else el.textContent = val;
+    }
+  });
+  // translate placeholders
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(inp=>{
+    const key = inp.getAttribute('data-i18n-placeholder');
+    if(i18n[lang][key] !== undefined){
+      inp.setAttribute('placeholder', i18n[lang][key]);
+    }
+  });
+  // translate option labels that have data-i18n too (we used data-i18n on option elements)
+  document.querySelectorAll('option[data-i18n]').forEach(opt=>{
+    const key = opt.getAttribute('data-i18n');
+    if(i18n[lang][key] !== undefined){
+      opt.textContent = i18n[lang][key];
+    }
+  });
+}
+
+/* wire up dropdown */
+const langBtn = document.getElementById('langBtn');
+const langMenu = document.getElementById('langMenu');
+langBtn.addEventListener('click', ()=>{ const visible = langMenu.style.display === 'block'; langMenu.style.display = visible ? 'none' : 'block'; langBtn.setAttribute('aria-expanded', String(!visible)); });
+// hide when clicking outside
+document.addEventListener('click', (e)=>{ if(!document.getElementById('langDropdownWrap').contains(e.target)){ langMenu.style.display = 'none'; langBtn.setAttribute('aria-expanded','false'); } });
+document.querySelectorAll('.lang-item').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const lang = btn.getAttribute('data-lang');
+    translatePage(lang);
+    langMenu.style.display = 'none';
+  });
+});
+
+/* run initial translation */
+translatePage(currentLang);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ========== AI PREDICTION INTEGRATION (Flask) ========== */
+const form=document.getElementById('uploadForm');
+const preview=document.getElementById('preview');
+const prediction=document.getElementById('prediction');
+form.addEventListener('submit',async(e)=>{
+  e.preventDefault();
+  const file=document.getElementById('imageUpload').files[0];
+  if(!file){alert('Please select a leaf image.');return;}
+  preview.src=URL.createObjectURL(file);
+  preview.style.display='block';
+  prediction.textContent='🔍 Analyzing image… Please wait …';
+  const formData=new FormData();
+  formData.append('file',file);
+  try{
+    const res=await fetch('/predict',{method:'POST',body:formData});
+    const data=await res.json();
+    if(data.error){prediction.textContent='⚠️ '+data.error;}
+    else{
+      prediction.innerHTML=`✅ <strong>Disease:</strong> ${data.prediction}<br>💯 <strong>Confidence:</strong> ${data.confidence.toFixed(2)} %`;
+    }
+  }catch(err){
+    prediction.textContent='⚠️ Server error — try again.';
+  }
+});
+
+/* ============================================================
+   Feedback / Support (mailto to shivaganesh00004@gmail.com)
+   ============================================================ */
+document.getElementById('submitFeedbackBtn').addEventListener('click', ()=>{
+  const name = document.getElementById('fbName').value.trim();
+  const phone = document.getElementById('fbPhone').value.trim();
+  const email = document.getElementById('fbEmail').value.trim();
+  const message = document.getElementById('fbMessage').value.trim();
+  const msgDiv = document.getElementById('feedbackMsg');
+  if(!name || !message){ msgDiv.textContent = i18n[currentLang]['help.fill'] || 'Please provide name and message.'; return; }
+  const subject = encodeURIComponent('Krishi Connect Feedback from ' + name);
+  const body = encodeURIComponent(`Name: ${name}\nPhone: ${phone}\nEmail: ${email}\n\nMessage:\n${message}`);
+  const mailto = `mailto:shivaganesh00004@gmail.com?subject=${subject}&body=${body}`;
+  // open mail client
+  window.location.href = mailto;
+  msgDiv.textContent = i18n[currentLang]['help.openingMail'] || 'Opening your mail app to send feedback...';
+  // reset after short time
+  setTimeout(()=>{ msgDiv.textContent = ''; document.getElementById('fbName').value=''; document.getElementById('fbPhone').value=''; document.getElementById('fbEmail').value=''; document.getElementById('fbMessage').value=''; }, 2200);
+});
+
+document.getElementById('saveFeedbackBtn').addEventListener('click', ()=>{
+  const name = document.getElementById('fbName').value.trim();
+  const phone = document.getElementById('fbPhone').value.trim();
+  const email = document.getElementById('fbEmail').value.trim();
+  const message = document.getElementById('fbMessage').value.trim();
+  const msgDiv = document.getElementById('feedbackMsg');
+  if(!name || !message){ msgDiv.textContent = i18n[currentLang]['help.fill'] || 'Please provide name and message.'; return; }
+  const fb = { name, phone, email, message, ts: new Date().toLocaleString() };
+  try{
+    const store = JSON.parse(localStorage.getItem('krishi_feedback')||'[]');
+    store.push(fb);
+    localStorage.setItem('krishi_feedback', JSON.stringify(store));
+    msgDiv.textContent = i18n[currentLang]['help.savedLocal'] || 'Thank you — feedback saved locally.';
+    document.getElementById('fbName').value=''; document.getElementById('fbPhone').value=''; document.getElementById('fbEmail').value=''; document.getElementById('fbMessage').value='';
+    setTimeout(()=>{ msgDiv.textContent=''; },5000);
+  }catch(e){
+    console.error(e); msgDiv.textContent = i18n[currentLang]['help.saveError'] || 'Could not save feedback locally.';
+  }
+});
+
+document.getElementById('clearFeedbackBtn').addEventListener('click', ()=>{
+  document.getElementById('fbName').value=''; document.getElementById('fbPhone').value=''; document.getElementById('fbEmail').value=''; document.getElementById('fbMessage').value='';
+  document.getElementById('feedbackMsg').textContent='';
+});
+
+/* ============================================================
+   Misc: Close overlays on ESC
+   ============================================================ */
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape'){
+    try{ document.getElementById('newsModal').style.display='none'; }catch(e){}
+    try{ document.getElementById('agmarknetModal').style.display='none'; }catch(e){}
+    try{ document.getElementById('videoOverlay').style.display='none'; document.getElementById('videoInner').innerHTML=''; }catch(e){}
+  }
+});
+
+/* ============================================================
+   Initialize (DOMContentLoaded)
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', ()=>{
+  initEmbeddedMap();
+  loadMarketRates();
+  fetchLatestNews();
+  loadVideoCards();
+  // apply translations again in case dynamic content added
+  translatePage(currentLang);
+});
+
+/* End of script */
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const navLinks = document.querySelectorAll('nav.nav a');
+  const header = document.querySelector(".topbar");
+
+  // Auto detect header height
+  function getHeaderHeight() {
+    return header ? header.offsetHeight : 80;
+  }
+
+  // 🔽 Smooth scroll handler
+  navLinks.forEach(link => {
+    link.addEventListener("click", function (e) {
+      e.preventDefault();
+
+      const targetId = this.getAttribute("href").substring(1);
+      const targetSection = document.getElementById(targetId);
+
+      if (targetSection) {
+        const offset = getHeaderHeight();
+
+        const top =
+          targetSection.getBoundingClientRect().top +
+          window.pageYOffset -
+          offset - 10; // extra spacing
+
+        window.scrollTo({
+          top: top,
+          behavior: "smooth"
+        });
+      }
+    });
+  });
+
+  // ✅ Highlight active menu on scroll
+  window.addEventListener("scroll", () => {
+    let current = "";
+
+    const sections = document.querySelectorAll("section[id]");
+
+    sections.forEach(section => {
+      const sectionTop = section.offsetTop - getHeaderHeight() - 60;
+      if (window.scrollY >= sectionTop) {
+        current = section.id;
+      }
+    });
+
+    navLinks.forEach(link => {
+      link.classList.remove("active");
+      if (link.getAttribute("href") === "#" + current) {
+        link.classList.add("active");
+      }
+    });
+  });
+});
+</script>
+
+
+<script>
+  
+</script>
+
+
+</body>
+</html>
